@@ -1,14 +1,21 @@
-import type { ApiError, Health } from "@vishgupta/shared";
+import type { APIError } from "@vishgupta/shared";
+import type { RouteHandler } from "./routes/handler.ts";
+import { health } from "./routes/health.ts";
+
+const routes: Record<string, RouteHandler> = {
+  "/api/health": health,
+};
 
 export default {
-  fetch(request) {
+  fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
+    const route = routes[pathname];
 
-    if (pathname === "/api/health") {
-      return Response.json({ ok: true } satisfies Health);
+    if (route) {
+      return route(request, env, ctx);
     }
 
-    return Response.json({ error: "not found" } satisfies ApiError, {
+    return Response.json({ error: "not found" } satisfies APIError, {
       status: 404,
     });
   },
