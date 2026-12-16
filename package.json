@@ -1,0 +1,21 @@
+{
+  "name": "website",
+  "private": true,
+  "description": "vishesh's personal website",
+  "author": "vishesh gupta",
+  "license": "UNLICENSED",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.29.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": ">=26",
+      "onFail": "error"
+    }
+  },
+  "packageManager": "pnpm@12.29.0",
+  "type": "module"
+}
