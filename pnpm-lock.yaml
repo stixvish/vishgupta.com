@@ -215,6 +215,10 @@ importers:
         version: 0.9.12(prettier@3.10.3)(typescript@6.0.3)
 
   apps/worker:
+    dependencies:
+      '@vishgupta/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: ^2.0.3
