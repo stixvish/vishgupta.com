@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // used by both the browser and the worker
+    "lib": ["ESNext"]
+  },
+  "include": ["src"]
+}
