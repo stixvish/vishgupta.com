@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8787",
-    "typecheck": "wrangler types && tsc"
+    "dev": "cf dev --port 8787",
+    "typecheck": "cf workers types && tsc"
   },
   "devDependencies": {
+    "cf": "^1.1.0",
     "wrangler": "^4.173.1"
   }
 }

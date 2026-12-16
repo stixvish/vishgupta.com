@@ -4,5 +4,5 @@
     // Workers runtime only: no DOM types
     "lib": ["ESNext"]
   },
-  "include": ["src", "worker-configuration.d.ts"]
+  "include": ["src", ".cloudflare/types"]
 }
