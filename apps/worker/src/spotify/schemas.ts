@@ -6,11 +6,12 @@ const ExternalUrls = z.object({
   spotify: z.url(),
 });
 
-const Image = z.object({
+export const Image = z.object({
   url: z.url(),
   // spotify occasionally omits dimensions; the mapper drops those images
   width: z.number().int().positive().nullable(),
 });
+export type Image = z.infer<typeof Image>;
 
 const Artist = z.object({
   id: z.string(),
@@ -72,15 +73,17 @@ export const CurrentlyPlaying = z.object({
   // a track, an episode, or null; the mapper parses it with `Track` only when currently_playing_type is "track"
   item: z.unknown(),
 });
+export type CurrentlyPlaying = z.infer<typeof CurrentlyPlaying>;
+
+export const PlayHistory = z.object({
+  played_at: z.iso.datetime(),
+  track: Track,
+  context: Context.nullable(),
+});
+export type PlayHistory = z.infer<typeof PlayHistory>;
 
 export const RecentlyPlayed = z.object({
-  items: z.array(
-    z.object({
-      played_at: z.iso.datetime(),
-      track: Track,
-      context: Context.nullable(),
-    }),
-  ),
+  items: z.array(PlayHistory),
 });
 
 export const Playlist = z.object({
@@ -97,4 +100,11 @@ export const Artists = z.object({
       // spotify returns null in place of any id it can't find
       .nullable(),
   ),
+});
+
+export const ErrorResponse = z.object({
+  error: z.object({
+    // "QUOTA_EXCEEDED" for quota errors; absent for short-term rate limits
+    reason: z.string().optional(),
+  }),
 });

@@ -54,3 +54,7 @@ export async function getAccessToken(env: Env): Promise<string> {
 
   return token.access_token;
 }
+
+export async function forgetAccessToken(env: Env): Promise<void> {
+  await env.CACHE.delete(ACCESS_TOKEN_KEY);
+}
