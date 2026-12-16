@@ -7,7 +7,10 @@
   "scripts": {
     "check": "biome check .",
     "fix": "biome check --write .",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "dev": "pnpm --filter @vishgupta/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck"
   },
   "devEngines": {
     "packageManager": {
