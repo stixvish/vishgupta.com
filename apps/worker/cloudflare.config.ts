@@ -21,7 +21,8 @@ export default defineConfig(({ isPreview }) => ({
     cache: {
       enabled: true,
     },
-    triggers: [triggers.scheduled({ schedule: "0 * * * *" })],
+    // previews don't run crons, and cf refuses preview uploads that declare them
+    triggers: isPreview ? [] : [triggers.scheduled({ schedule: "0 * * * *" })],
     env: {
       LETTERBOXD_USERNAME: bindings.text("stixvish"),
       SPOTIFY_CLIENT_ID: bindings.text("61f593a9a3104104925c1f4dda152f15"),
