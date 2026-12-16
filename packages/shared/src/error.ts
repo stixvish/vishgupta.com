@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-export const ApiError = z.object({
+export const APIError = z.object({
   error: z.string(),
 });
 
-export type ApiError = z.infer<typeof ApiError>;
+export type APIError = z.infer<typeof APIError>;
