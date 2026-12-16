@@ -1,6 +1,11 @@
 import { bindings, defineConfig } from "cf/config";
 
-export default defineConfig({
+const KV_CACHE = {
+  production: "a97b8084f7cb43c78df852a0ea1724b7",
+  preview: "64192c0639bd42d682360be525769977",
+};
+
+export default defineConfig(({ isPreview }) => ({
   worker: {
     name: "portfolio",
     compatibilityDate: "2026-12-15",
@@ -16,6 +21,9 @@ export default defineConfig({
       SPOTIFY_CLIENT_ID: bindings.text("61f593a9a3104104925c1f4dda152f15"),
       SPOTIFY_CLIENT_SECRET: bindings.secret(),
       SPOTIFY_REFRESH_TOKEN: bindings.secret(),
+      CACHE: bindings.kv({
+        id: isPreview ? KV_CACHE.preview : KV_CACHE.production,
+      }),
     },
   },
-});
+}));
