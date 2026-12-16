@@ -38,6 +38,7 @@ const RemoteTrack = z.object({
   track_number: z.number().int().positive(),
   disc_number: z.number().int().positive(),
 });
+export type RemoteTrack = z.infer<typeof RemoteTrack>;
 
 const LocalTrack = z.object({
   is_local: z.literal(true),
@@ -47,6 +48,7 @@ export const Track = z.discriminatedUnion("is_local", [
   RemoteTrack,
   LocalTrack,
 ]);
+export type Track = z.infer<typeof Track>;
 
 export const Context = z.object({
   // kept as a string: spotify uses more types than we handle (show, collection, ...)
@@ -55,6 +57,7 @@ export const Context = z.object({
   // liked songs and some contexts may not link anywhere
   external_urls: z.object({ spotify: z.url().optional() }),
 });
+export type Context = z.infer<typeof Context>;
 
 // --- endpoint responses ---
 
