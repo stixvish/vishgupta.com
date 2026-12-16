@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    // modules
+    "module": "preserve",
+    "target": "esnext",
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    // strictness
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    // environment
+    "types": [],
+    // speed
+    "skipLibCheck": true
+  }
+}
