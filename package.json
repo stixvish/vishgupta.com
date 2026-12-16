@@ -8,7 +8,7 @@
     "check": "biome check .",
     "fix": "biome check --write .",
     "prepare": "lefthook install",
-    "dev": "pnpm --filter @vishgupta/web build && pnpm -r --parallel dev",
+    "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck"
   },
