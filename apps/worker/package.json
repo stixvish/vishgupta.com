@@ -3,11 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "cf dev --port 8787",
+    "dev": "cf dev",
     "typecheck": "cf workers types && tsc"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
     "cf": "^1.1.0",
-    "wrangler": "^4.173.1"
+    "vite": "^8.4.3"
   }
 }
