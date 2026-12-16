@@ -22,6 +22,7 @@ export default defineConfig(({ isPreview }) => ({
       enabled: true,
     },
     env: {
+      LETTERBOXD_USERNAME: bindings.text("stixvish"),
       SPOTIFY_CLIENT_ID: bindings.text("61f593a9a3104104925c1f4dda152f15"),
       SPOTIFY_CLIENT_SECRET: bindings.secret(),
       SPOTIFY_REFRESH_TOKEN: bindings.secret(),
