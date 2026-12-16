@@ -19,8 +19,11 @@ const Track = z.object({
     name: z.string(),
     url: z.url(),
     images: z.array(Image),
+    totalTracks: z.number().int().positive(),
   }),
   durationMs: z.number().int().nonnegative(),
+  trackNumber: z.number().int().positive(),
+  discNumber: z.number().int().positive(),
 });
 
 const Context = z.object({
