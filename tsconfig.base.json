@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     // modules
     "module": "preserve",
     "target": "esnext",
