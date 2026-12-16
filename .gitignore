@@ -23,5 +23,4 @@ pnpm-debug.log*
 .DS_Store
 
 # cloudflare
-worker-configuration.d.ts
 .cloudflare/
