@@ -3,5 +3,12 @@
   "name": "portfolio",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-15",
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "assets": {
+    // the built Astro site
+    "directory": "../web/dist",
+    // only API requests run Worker code; everything else is served directly
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  }
 }
