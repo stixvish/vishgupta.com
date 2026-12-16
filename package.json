@@ -4,6 +4,10 @@
   "description": "vishesh's personal website",
   "author": "vishesh gupta",
   "license": "UNLICENSED",
+  "scripts": {
+    "check": "biome check .",
+    "fix": "biome check --write ."
+  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
@@ -19,6 +23,7 @@
   "packageManager": "pnpm@12.29.0",
   "type": "module",
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "typescript": "^6.0.3"
   }
 }
