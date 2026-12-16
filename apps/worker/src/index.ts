@@ -1,4 +1,4 @@
-import type { Health } from "@vishgupta/shared";
+import type { ApiError, Health } from "@vishgupta/shared";
 
 export default {
   fetch(request) {
@@ -8,6 +8,8 @@ export default {
       return Response.json({ ok: true } satisfies Health);
     }
 
-    return Response.json({ error: "not found" }, { status: 404 });
+    return Response.json({ error: "not found" } satisfies ApiError, {
+      status: 404,
+    });
   },
 } satisfies ExportedHandler<Env>;
