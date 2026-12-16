@@ -6,7 +6,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "check": "biome check .",
-    "fix": "biome check --write ."
+    "fix": "biome check --write .",
+    "prepare": "lefthook install"
   },
   "devEngines": {
     "packageManager": {
@@ -27,6 +28,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/types": "^21.3.0",
+    "lefthook": "^2.3.3",
     "typescript": "^6.0.3"
   }
 }
