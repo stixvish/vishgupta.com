@@ -22,6 +22,7 @@ export const DiaryItem = z.object({
   "letterboxd:memberLike": YesNo.optional(),
   "letterboxd:rewatch": YesNo.optional(),
   description: z.string().optional(),
+  guid: z.string(),
 });
 export type DiaryItem = z.infer<typeof DiaryItem>;
 
