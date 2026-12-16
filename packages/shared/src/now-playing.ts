@@ -1,9 +1,14 @@
 import { z } from "zod";
 
+const Image = z.object({
+  url: z.url(),
+  width: z.number().int().positive(),
+});
+
 const Artist = z.object({
   name: z.string(),
   url: z.url(),
-  imageUrl: z.url().nullable(),
+  images: z.array(Image),
 });
 
 const Track = z.object({
@@ -13,7 +18,7 @@ const Track = z.object({
   album: z.object({
     name: z.string(),
     url: z.url(),
-    imageUrl: z.url().nullable(),
+    images: z.array(Image),
   }),
   durationMs: z.number().int().nonnegative(),
 });
