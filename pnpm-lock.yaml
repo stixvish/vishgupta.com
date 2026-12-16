@@ -215,6 +215,10 @@ importers:
         version: 0.9.12(prettier@3.10.3)(typescript@6.0.3)
 
   apps/worker:
+    dependencies:
+      '@vishgupta/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: ^2.0.3
@@ -225,6 +229,12 @@ importers:
       vite:
         specifier: ^8.4.3
         version: 8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+
+  packages/shared:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
 packages:
 
@@ -3944,6 +3954,7 @@ snapshots:
       '@esbuild/win32-arm64': 0.28.2
       '@esbuild/win32-ia32': 0.28.2
       '@esbuild/win32-x64': 0.28.2
+    optional: true
 
   escalade@3.2.0: {}
 
