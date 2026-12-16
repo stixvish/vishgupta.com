@@ -17,6 +17,9 @@ export default defineConfig(({ isPreview }) => ({
       notFoundHandling: "404-page",
       runWorkerFirst: ["/api/*"],
     },
+    cache: {
+      enabled: true,
+    },
     env: {
       SPOTIFY_CLIENT_ID: bindings.text("61f593a9a3104104925c1f4dda152f15"),
       SPOTIFY_CLIENT_SECRET: bindings.secret(),
