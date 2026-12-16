@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, triggers } from "cf/config";
 
 const KV_CACHE = {
   production: "a97b8084f7cb43c78df852a0ea1724b7",
@@ -21,6 +21,7 @@ export default defineConfig(({ isPreview }) => ({
     cache: {
       enabled: true,
     },
+    triggers: [triggers.scheduled({ schedule: "0 * * * *" })],
     env: {
       LETTERBOXD_USERNAME: bindings.text("stixvish"),
       SPOTIFY_CLIENT_ID: bindings.text("61f593a9a3104104925c1f4dda152f15"),
