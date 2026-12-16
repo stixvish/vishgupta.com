@@ -57,7 +57,7 @@ export const nowPlaying: RouteHandler = async (request, env) => {
 };
 
 // cache until the song ends (plus a buffer), within the floor and the cap
-function ttlFor(data: NowPlaying): number {
+export function ttlFor(data: NowPlaying): number {
   if (data.status !== "playing") {
     return MAX_TTL_SECONDS;
   }
