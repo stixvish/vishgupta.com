@@ -17,6 +17,7 @@ export default defineConfig(({ isPreview }) => ({
       notFoundHandling: "404-page",
       runWorkerFirst: ["/api/*"],
     },
+    // previews get caching from the dashboard
     cache: {
       enabled: true,
     },
