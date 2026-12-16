@@ -20,7 +20,9 @@ jobs:
       && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: preview
+    environment:
+      name: preview
+      url: ${{ steps.preview.outputs.url }}
     permissions:
       contents: read
       pull-requests: write
@@ -72,7 +74,9 @@ jobs:
       && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: preview
+    environment:
+      name: preview
+      deployment: false
     env:
       LEFTHOOK: 0
       PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
