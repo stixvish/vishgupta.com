@@ -2,11 +2,11 @@ pre-commit:
   commands:
     biome:
       run: >-
-        pnpm biome check --write --no-errors-on-unmatched
+        ./node_modules/.bin/biome check --write --no-errors-on-unmatched
         --files-ignore-unknown=true {staged_files}
       stage_fixed: true
 
 commit-msg:
   commands:
     commitlint:
-      run: pnpm commitlint --edit {1}
+      run: ./node_modules/.bin/commitlint --edit {1}

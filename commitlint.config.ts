@@ -6,7 +6,7 @@ export default {
     "scope-enum": [
       2,
       "always",
-      ["repo", "vscode", "deps", "ci", "site", "worker", "shared"],
+      ["repo", "vscode", "deps", "ci", "web", "worker", "shared"],
     ],
   },
 } satisfies UserConfig;
