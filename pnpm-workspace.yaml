@@ -3,6 +3,7 @@ packages:
   - packages/*
 
 allowBuilds:
+  esbuild: true
   lefthook: false
-
+  workerd: true
 minimumReleaseAge: 1440

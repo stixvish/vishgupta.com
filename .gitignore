@@ -21,3 +21,6 @@ pnpm-debug.log*
 
 # macos clutter
 .DS_Store
+
+# cloudflare
+worker-configuration.d.ts
