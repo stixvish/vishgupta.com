@@ -1,9 +1,11 @@
 import type { APIError } from "@vishgupta/shared";
 import type { RouteHandler } from "./routes/handler.ts";
 import { health } from "./routes/health.ts";
+import { nowPlaying } from "./routes/now-playing.ts";
 
 const routes: Record<string, RouteHandler> = {
   "/api/health": health,
+  "/api/now-playing": nowPlaying,
 };
 
 export default {
