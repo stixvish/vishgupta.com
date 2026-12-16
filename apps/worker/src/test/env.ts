@@ -18,6 +18,7 @@ export function fakeEnv(entries: Record<string, string> = {}) {
     SPOTIFY_CLIENT_ID: "client-id",
     SPOTIFY_CLIENT_SECRET: "client-secret",
     SPOTIFY_REFRESH_TOKEN: "refresh-token",
+    LETTERBOXD_USERNAME: "stixvish",
   } as unknown as Env;
   return { env, store };
 }
