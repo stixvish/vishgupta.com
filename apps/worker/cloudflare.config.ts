@@ -32,6 +32,7 @@ export default defineConfig(({ isPreview }) => ({
       WAKATIME_TOKEN: bindings.secret(),
       CONTENT: bindings.kv({ id: KV_CONTENT_ID }),
       IMAGES_ORIGIN: bindings.text("https://img.vishgupta.com"),
+      OPENXBL_API_KEY: bindings.secret(),
       CACHE: bindings.kv({
         id: isPreview ? KV_CACHE.preview : KV_CACHE.production,
       }),
