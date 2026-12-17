@@ -1,5 +1,6 @@
 import type { APIError, Health } from "@vishgupta/shared";
 import { authenticate } from "./access.ts";
+import { syncAlbum } from "./gallery/sync.ts";
 
 // admin responses must never be cached anywhere
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -27,5 +28,13 @@ export default {
       status: 404,
       headers: NO_STORE,
     });
+  },
+  async scheduled(_controller, env) {
+    try {
+      await syncAlbum(env);
+    } catch (err) {
+      console.error("album sync failed", err);
+      throw err;
+    }
   },
 } satisfies ExportedHandler<Env>;

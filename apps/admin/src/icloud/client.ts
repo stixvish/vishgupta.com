@@ -17,12 +17,16 @@ const DESIRED_KEYS = [
   "masterRef",
   "isHidden",
   "addedDate",
+  "itemType",
   "resJPEGMedRes",
   "resJPEGMedWidth",
   "resJPEGMedHeight",
   "resJPEGMedFingerprint",
-  "resVidMedRes",
-  "resVidSmallRes",
+  "resOriginalRes",
+  "resOriginalWidth",
+  "resOriginalHeight",
+  "resOriginalFingerprint",
+  "resOriginalFileType",
 ];
 
 export interface AlbumSession {
