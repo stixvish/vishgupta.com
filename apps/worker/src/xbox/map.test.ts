@@ -9,14 +9,7 @@ import {
   settings,
   title,
 } from "../test/xbox.ts";
-import {
-  cleanName,
-  MAX_RECENT,
-  toHttps,
-  toPlaying,
-  toProfile,
-  toRecent,
-} from "./map.ts";
+import { cleanName, MAX_RECENT, toHttps, toPlaying, toProfile, toRecent } from "./map.ts";
 
 describe("cleanName", () => {
   it.each([
@@ -80,9 +73,7 @@ describe("toRecent", () => {
       title({ titleId: "2", name: "Netflix", type: "App" }),
       title({ titleId: "3", name: "Hidden Game", visible: false }),
     ];
-    expect(toRecent(titles).map((entry) => entry.game.name)).toEqual([
-      "A Game",
-    ]);
+    expect(toRecent(titles).map((entry) => entry.game.name)).toEqual(["A Game"]);
   });
 
   it("puts the newest first and keeps only a few", () => {
@@ -101,9 +92,7 @@ describe("toRecent", () => {
   it("normalises timestamps and upgrades art", () => {
     const [entry] = toRecent([title()]);
     expect(entry?.lastPlayedAt).toBe("2026-12-17T05:17:40.021Z");
-    expect(entry?.game.imageUrl).toBe(
-      "https://store-images.s-microsoft.com/image/apps.madden",
-    );
+    expect(entry?.game.imageUrl).toBe("https://store-images.s-microsoft.com/image/apps.madden");
   });
 });
 
@@ -111,9 +100,7 @@ describe("toPlaying", () => {
   const recent = toRecent([title()]);
 
   it("finds the game in the foreground", () => {
-    expect(toPlaying(online(home, madden), recent)?.name).toBe(
-      "EA SPORTS Madden NFL 27",
-    );
+    expect(toPlaying(online(home, madden), recent)?.name).toBe("EA SPORTS Madden NFL 27");
   });
 
   it("reuses the stored art for a known game", () => {
@@ -136,9 +123,7 @@ describe("toPlaying", () => {
   });
 
   it("ignores games in the background", () => {
-    expect(
-      toPlaying(online({ ...madden, placement: "Background" }), recent),
-    ).toBeNull();
+    expect(toPlaying(online({ ...madden, placement: "Background" }), recent)).toBeNull();
   });
 
   it("is null while offline", () => {
@@ -151,8 +136,6 @@ describe("toPlaying", () => {
       name: "Something Else",
       placement: "Full",
     };
-    expect(toPlaying(online(renamed), recent)?.name).toBe(
-      "EA SPORTS Madden NFL 27",
-    );
+    expect(toPlaying(online(renamed), recent)?.name).toBe("EA SPORTS Madden NFL 27");
   });
 });

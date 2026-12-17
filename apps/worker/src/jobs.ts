@@ -13,9 +13,7 @@ const jobs: Record<string, Job> = {
 // every job runs even if another fails; failures are logged, then reported together
 export async function runJobs(env: Env): Promise<void> {
   const names = Object.keys(jobs);
-  const results = await Promise.allSettled(
-    Object.values(jobs).map((job) => job(env)),
-  );
+  const results = await Promise.allSettled(Object.values(jobs).map((job) => job(env)));
 
   const failed = results.flatMap((result, i) => {
     if (result.status === "fulfilled") {

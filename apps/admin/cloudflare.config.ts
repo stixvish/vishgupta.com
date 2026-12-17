@@ -19,12 +19,8 @@ export default defineConfig(() => ({
       PHOTOS: bindings.r2({ name: "portfolio-photos" }),
       IMAGES: bindings.images({ dev: { remote: true } }),
       ICLOUD_ALBUM_TOKEN: bindings.secret(),
-      ACCESS_TEAM_DOMAIN: bindings.text(
-        "https://stixvish.cloudflareaccess.com",
-      ),
-      ACCESS_AUD: bindings.text(
-        "afa31d2b9b6eea538fe4fb9fd4df8678547cce9d97f90382e3faf72f11bd2b06",
-      ),
+      ACCESS_TEAM_DOMAIN: bindings.text("https://stixvish.cloudflareaccess.com"),
+      ACCESS_AUD: bindings.text("afa31d2b9b6eea538fe4fb9fd4df8678547cce9d97f90382e3faf72f11bd2b06"),
     },
   },
 }));

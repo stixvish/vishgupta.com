@@ -26,9 +26,7 @@ beforeEach(() => {
   vi.restoreAllMocks();
   vi.spyOn(console, "warn").mockImplementation(() => {});
   // the worker fetches access's public keys from the team domain
-  vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
-    Response.json(jwks),
-  );
+  vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(jwks));
 });
 
 interface TokenOptions {
@@ -58,30 +56,21 @@ function request(token?: string, url = ADMIN_URL) {
 
 describe("authenticate", () => {
   it("accepts a person logged in through access", async () => {
-    const caller = await authenticate(
-      request(await sign({ email: "me@example.com" })),
-      env,
-    );
+    const caller = await authenticate(request(await sign({ email: "me@example.com" })), env);
     expect(caller).toEqual({ kind: "user", email: "me@example.com" });
   });
 
   it("accepts a service token", async () => {
-    const caller = await authenticate(
-      request(await sign({ common_name: "focus-shortcut" })),
-      env,
-    );
+    const caller = await authenticate(request(await sign({ common_name: "focus-shortcut" })), env);
     expect(caller).toEqual({ kind: "service", name: "focus-shortcut" });
   });
 
   it("lets local dev through without a token", async () => {
-    expect(
-      await authenticate(
-        request(undefined, "http://localhost:8788/api/whoami"),
-        env,
-      ),
-    ).toEqual({
-      kind: "local",
-    });
+    expect(await authenticate(request(undefined, "http://localhost:8788/api/whoami"), env)).toEqual(
+      {
+        kind: "local",
+      },
+    );
   });
 
   it("rejects a request without a token", async () => {

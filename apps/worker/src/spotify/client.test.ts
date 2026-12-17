@@ -43,9 +43,7 @@ describe("getCurrentlyPlaying", () => {
 
   it("rejects a response that doesn't match the schema", async () => {
     stubFetch(Response.json({ unexpected: true }));
-    await expect(getCurrentlyPlaying(setup().env)).rejects.toBeInstanceOf(
-      ZodError,
-    );
+    await expect(getCurrentlyPlaying(setup().env)).rejects.toBeInstanceOf(ZodError);
   });
 
   it("forgets the access token on 401", async () => {
@@ -72,10 +70,7 @@ describe("getCurrentlyPlaying", () => {
 
   it("reports a plain rate limit", async () => {
     stubFetch(
-      Response.json(
-        { error: { status: 429 } },
-        { status: 429, headers: { "Retry-After": "5" } },
-      ),
+      Response.json({ error: { status: 429 } }, { status: 429, headers: { "Retry-After": "5" } }),
     );
     await expect(getCurrentlyPlaying(setup().env)).rejects.toMatchObject({
       kind: "rate-limited",
@@ -98,25 +93,18 @@ describe("getCurrentlyPlaying", () => {
   });
 
   it("reports network failures as unavailable", async () => {
-    vi.spyOn(globalThis, "fetch").mockRejectedValue(
-      new TypeError("network down"),
-    );
-    const error = await getCurrentlyPlaying(setup().env).catch(
-      (err: unknown) => err,
-    );
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("network down"));
+    const error = await getCurrentlyPlaying(setup().env).catch((err: unknown) => err);
     expect(error).toBeInstanceOf(SpotifyError);
     expect(error).toMatchObject({ kind: "unavailable" });
   });
 });
 
 describe("getPlaylistName", () => {
-  it.each([403, 404])(
-    "returns null for an unreadable playlist (%i)",
-    async (status) => {
-      stubFetch(new Response(null, { status }));
-      await expect(getPlaylistName(setup().env, "p1")).resolves.toBeNull();
-    },
-  );
+  it.each([403, 404])("returns null for an unreadable playlist (%i)", async (status) => {
+    stubFetch(new Response(null, { status }));
+    await expect(getPlaylistName(setup().env, "p1")).resolves.toBeNull();
+  });
 
   it("returns the name of a readable playlist", async () => {
     stubFetch(Response.json({ name: "Road Trip" }));

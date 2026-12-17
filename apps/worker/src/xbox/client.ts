@@ -1,11 +1,5 @@
 import { XboxError } from "./errors.ts";
-import {
-  Account,
-  type AccountSettings,
-  Presence,
-  TitleHistory,
-  type Titles,
-} from "./schemas.ts";
+import { Account, type AccountSettings, Presence, TitleHistory, type Titles } from "./schemas.ts";
 
 const BASE_URL = "https://api.xbl.io/v2";
 
@@ -23,10 +17,7 @@ async function get(env: Env, path: string): Promise<unknown> {
   }
 
   if (response.status === 401 || response.status === 403) {
-    throw new XboxError(
-      "auth",
-      `${path} returned ${response.status}; check the openxbl key`,
-    );
+    throw new XboxError("auth", `${path} returned ${response.status}; check the openxbl key`);
   }
   if (response.status === 429) {
     throw new XboxError("rate-limited", `${path} returned 429`);
@@ -47,6 +38,5 @@ export async function getPresence(env: Env): Promise<Presence> {
 }
 
 export async function getTitles(env: Env): Promise<Titles> {
-  return TitleHistory.parse(await get(env, "/player/titleHistory")).content
-    .titles;
+  return TitleHistory.parse(await get(env, "/player/titleHistory")).content.titles;
 }

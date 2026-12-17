@@ -2,13 +2,10 @@ import type { AccountSettings, Presence, Titles } from "../xbox/schemas.ts";
 
 export const MADDEN_ID = "1962870476";
 export const HOME_ID = "750323071";
-export const PICTURE =
-  "https://images-eds-ssl.xboxlive.com/image?url=abc&format=png";
+export const PICTURE = "https://images-eds-ssl.xboxlive.com/image?url=abc&format=png";
 
 // the account's { id, value } list; RealName is there so tests can prove it never leaks
-export function settings(
-  overrides: Record<string, string> = {},
-): AccountSettings {
+export function settings(overrides: Record<string, string> = {}): AccountSettings {
   const values = {
     Gamertag: "StixVish",
     GameDisplayPicRaw: PICTURE,
@@ -52,9 +49,7 @@ export const madden = {
   placement: "Full",
 };
 
-export function online(
-  ...titles: { id: string; name: string; placement: string }[]
-): Presence {
+export function online(...titles: { id: string; name: string; placement: string }[]): Presence {
   return { state: "Online", devices: [{ titles }] };
 }
 

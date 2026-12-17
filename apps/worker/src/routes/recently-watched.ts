@@ -33,8 +33,6 @@ export const recentlyWatched: RouteHandler = async (request, env) => {
 
 // anything missing or not matching the current contract counts as not synced
 async function readSynced(env: Env): Promise<RecentlyWatched | null> {
-  const result = RecentlyWatched.safeParse(
-    await env.CACHE.get(RECENTLY_WATCHED_KEY, "json"),
-  );
+  const result = RecentlyWatched.safeParse(await env.CACHE.get(RECENTLY_WATCHED_KEY, "json"));
   return result.success ? result.data : null;
 }

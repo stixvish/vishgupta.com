@@ -12,13 +12,8 @@ const CachedImages = z.array(spotify.Image);
 const playlistKey = (id: string) => `spotify:playlist:${id}`;
 const artistKey = (id: string) => `spotify:artist:${id}`;
 
-export async function getCachedPlaylistName(
-  env: Env,
-  id: string,
-): Promise<string | null> {
-  const cached = CachedPlaylist.safeParse(
-    await env.CACHE.get(playlistKey(id), "json"),
-  );
+export async function getCachedPlaylistName(env: Env, id: string): Promise<string | null> {
+  const cached = CachedPlaylist.safeParse(await env.CACHE.get(playlistKey(id), "json"));
   if (cached.success) {
     return cached.data.name;
   }
@@ -41,9 +36,7 @@ export async function getCachedArtistImages(
   const missing: string[] = [];
 
   const cached = await Promise.all(
-    ids.map(
-      async (id) => [id, await env.CACHE.get(artistKey(id), "json")] as const,
-    ),
+    ids.map(async (id) => [id, await env.CACHE.get(artistKey(id), "json")] as const),
   );
 
   for (const [id, value] of cached) {

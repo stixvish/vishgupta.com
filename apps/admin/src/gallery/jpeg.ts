@@ -75,10 +75,7 @@ function scanEnd(bytes: Uint8Array, scanStart: number): number {
 export function readOrientation(bytes: Uint8Array): number | null {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   for (const segment of readHeader(bytes).segments) {
-    if (
-      segment.marker !== 0xe1 ||
-      !startsWith(view, segment.payload, "Exif\0\0")
-    ) {
+    if (segment.marker !== 0xe1 || !startsWith(view, segment.payload, "Exif\0\0")) {
       continue;
     }
     const tiff = segment.payload + 6;
@@ -107,17 +104,14 @@ export function stripMetadata(bytes: Uint8Array): Uint8Array {
     (segment) =>
       !METADATA_MARKERS.has(segment.marker) &&
       // app2 holds the colour profile, but also apple's multi-picture index; keep only the profile
-      (segment.marker !== APP2 ||
-        startsWith(view, segment.payload, ICC_PROFILE)),
+      (segment.marker !== APP2 || startsWith(view, segment.payload, ICC_PROFILE)),
   );
   const parts = [
     bytes.subarray(0, 2),
     ...kept.map((segment) => bytes.subarray(segment.start, segment.end)),
     bytes.subarray(scanStart, scanEnd(bytes, scanStart)),
   ];
-  const out = new Uint8Array(
-    parts.reduce((total, part) => total + part.length, 0),
-  );
+  const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
   let offset = 0;
   for (const part of parts) {
     out.set(part, offset);
@@ -133,13 +127,7 @@ export interface Size {
 
 // frame headers hold the pixel size; c4, c8 and cc sit in the same range but aren't frames
 function isFrame(marker: number): boolean {
-  return (
-    marker >= 0xc0 &&
-    marker <= 0xcf &&
-    marker !== 0xc4 &&
-    marker !== 0xc8 &&
-    marker !== 0xcc
-  );
+  return marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
 }
 
 // the real pixel size, read from the file itself rather than trusted from icloud

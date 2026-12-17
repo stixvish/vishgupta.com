@@ -18,11 +18,7 @@ export type GalleryEntry = z.infer<typeof GalleryEntry>;
 
 export const Gallery = z
   .array(GalleryEntry)
-  .refine(
-    (entries) =>
-      new Set(entries.map((entry) => entry.file)).size === entries.length,
-    {
-      message: "each file may appear only once",
-    },
-  );
+  .refine((entries) => new Set(entries.map((entry) => entry.file)).size === entries.length, {
+    message: "each file may appear only once",
+  });
 export type Gallery = z.infer<typeof Gallery>;

@@ -18,8 +18,7 @@ export async function getAccessToken(env: Env): Promise<string> {
   }
 
   // prefer a refresh token spotify rotated to; fall back to the original secret
-  const refreshToken =
-    (await env.CACHE.get(REFRESH_TOKEN_KEY)) ?? env.SPOTIFY_REFRESH_TOKEN;
+  const refreshToken = (await env.CACHE.get(REFRESH_TOKEN_KEY)) ?? env.SPOTIFY_REFRESH_TOKEN;
 
   const response = await fetch(TOKEN_URL, {
     method: "POST",
@@ -33,19 +32,13 @@ export async function getAccessToken(env: Env): Promise<string> {
   });
 
   if (!response.ok) {
-    throw new SpotifyError(
-      "auth",
-      `token refresh failed with status ${response.status}`,
-    );
+    throw new SpotifyError("auth", `token refresh failed with status ${response.status}`);
   }
 
   const token = spotify.TokenResponse.parse(await response.json());
 
   await env.CACHE.put(ACCESS_TOKEN_KEY, token.access_token, {
-    expirationTtl: Math.max(
-      MIN_KV_TTL_SECONDS,
-      token.expires_in - EXPIRY_MARGIN_SECONDS,
-    ),
+    expirationTtl: Math.max(MIN_KV_TTL_SECONDS, token.expires_in - EXPIRY_MARGIN_SECONDS),
   });
 
   if (token.refresh_token) {

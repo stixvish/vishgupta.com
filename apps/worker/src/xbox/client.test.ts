@@ -18,25 +18,17 @@ describe("openxbl client", () => {
     const spy = stubFetch(Response.json(body({ titles: [] })));
     await getTitles(fakeEnv().env);
     const init = spy.mock.calls[0]?.[1];
-    expect(new Headers(init?.headers).get("X-Authorization")).toBe(
-      "openxbl-key",
-    );
+    expect(new Headers(init?.headers).get("X-Authorization")).toBe("openxbl-key");
   });
 
   it("reads title history from the player endpoint", async () => {
     const spy = stubFetch(Response.json(body({ titles: [title()] })));
     await expect(getTitles(fakeEnv().env)).resolves.toHaveLength(1);
-    expect(String(spy.mock.calls[0]?.[0])).toBe(
-      "https://api.xbl.io/v2/player/titleHistory",
-    );
+    expect(String(spy.mock.calls[0]?.[0])).toBe("https://api.xbl.io/v2/player/titleHistory");
   });
 
   it("treats missing devices as offline", async () => {
-    stubFetch(
-      Response.json(
-        body({ state: "Offline", lastSeen: { titleName: "Madden NFL 27" } }),
-      ),
-    );
+    stubFetch(Response.json(body({ state: "Offline", lastSeen: { titleName: "Madden NFL 27" } })));
     await expect(getPresence(fakeEnv().env)).resolves.toEqual({
       state: "Offline",
       devices: [],
@@ -45,9 +37,7 @@ describe("openxbl client", () => {
 
   it("rejects an account without users", async () => {
     stubFetch(Response.json(body({ profileUsers: [] })));
-    await expect(getAccountSettings(fakeEnv().env)).rejects.toBeInstanceOf(
-      ZodError,
-    );
+    await expect(getAccountSettings(fakeEnv().env)).rejects.toBeInstanceOf(ZodError);
   });
 
   it.each([
@@ -61,9 +51,7 @@ describe("openxbl client", () => {
   });
 
   it("reports network failures as unavailable", async () => {
-    vi.spyOn(globalThis, "fetch").mockRejectedValue(
-      new TypeError("network down"),
-    );
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("network down"));
     const error = await getPresence(fakeEnv().env).catch((err: unknown) => err);
     expect(error).toBeInstanceOf(XboxError);
     expect(error).toMatchObject({ kind: "unavailable" });

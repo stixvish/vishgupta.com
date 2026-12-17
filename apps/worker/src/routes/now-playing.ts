@@ -23,11 +23,7 @@ export const nowPlaying: RouteHandler = async (request, env) => {
 
   const blockedUntil = Number(await env.CACHE.get(BLOCKED_UNTIL_KEY));
   if (blockedUntil > Date.now()) {
-    return error(
-      503,
-      "spotify quota exceeded",
-      Math.ceil((blockedUntil - Date.now()) / 1000),
-    );
+    return error(503, "spotify quota exceeded", Math.ceil((blockedUntil - Date.now()) / 1000));
   }
 
   try {
@@ -40,10 +36,7 @@ export const nowPlaying: RouteHandler = async (request, env) => {
     if (err instanceof SpotifyError) {
       console.error(`spotify ${err.kind}: ${err.message}`);
       if (err.kind === "quota-exceeded") {
-        await blockSpotify(
-          env,
-          err.retryAfterSeconds ?? DEFAULT_QUOTA_BLOCK_SECONDS,
-        );
+        await blockSpotify(env, err.retryAfterSeconds ?? DEFAULT_QUOTA_BLOCK_SECONDS);
       }
       return error(503, "spotify is unavailable", err.retryAfterSeconds);
     }

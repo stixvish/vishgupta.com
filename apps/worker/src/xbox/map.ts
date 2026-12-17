@@ -41,8 +41,7 @@ export function toHttps(url: string | null): string | null {
 }
 
 export function toProfile(settings: AccountSettings): GamingProfile {
-  const setting = (id: string) =>
-    settings.find((entry) => entry.id === id)?.value ?? "";
+  const setting = (id: string) => settings.find((entry) => entry.id === id)?.value ?? "";
   const gamertag = setting("Gamertag");
   if (gamertag === "") {
     throw new Error("xbox account has no gamertag");
@@ -52,10 +51,7 @@ export function toProfile(settings: AccountSettings): GamingProfile {
     platform: "xbox",
     name: gamertag,
     // the raw picture url already ends in &format=png; it also takes a square size
-    avatarUrl:
-      picture === ""
-        ? null
-        : toHttps(`${picture}&w=${AVATAR_SIZE}&h=${AVATAR_SIZE}`),
+    avatarUrl: picture === "" ? null : toHttps(`${picture}&w=${AVATAR_SIZE}&h=${AVATAR_SIZE}`),
     url: `https://www.xbox.com/play/user/${encodeURIComponent(gamertag)}`,
   };
 }
@@ -90,10 +86,7 @@ export function toSnapshot(
 }
 
 // the game in the foreground, if any; known games reuse their stored name and art
-export function toPlaying(
-  presence: Presence,
-  recent: StoredTitle[],
-): Game | null {
+export function toPlaying(presence: Presence, recent: StoredTitle[]): Game | null {
   const title = presence.devices
     .flatMap((device) => device.titles)
     .find((entry) => entry.placement === "Full" && entry.id !== HOME_TITLE_ID);
@@ -110,10 +103,7 @@ export function toPlaying(
   );
 }
 
-export function toActivity(
-  snapshot: XboxSnapshot,
-  playing: Game | null,
-): GamingActivity {
+export function toActivity(snapshot: XboxSnapshot, playing: Game | null): GamingActivity {
   return {
     profiles: [snapshot.profile],
     playing,

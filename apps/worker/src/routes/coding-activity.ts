@@ -16,15 +16,8 @@ export const codingActivity: RouteHandler = async (request, env) => {
   }
 
   try {
-    const [stats, lastActiveAt] = await Promise.all([
-      readOrSync(env),
-      lastActive(env),
-    ]);
-    return json(
-      { ...stats, lastActiveAt } satisfies CodingActivity,
-      200,
-      TTL_SECONDS,
-    );
+    const [stats, lastActiveAt] = await Promise.all([readOrSync(env), lastActive(env)]);
+    return json({ ...stats, lastActiveAt } satisfies CodingActivity, 200, TTL_SECONDS);
   } catch (err) {
     if (err instanceof WakaTimeError) {
       console.error(`wakatime ${err.kind}: ${err.message}`, err.cause);
@@ -41,9 +34,7 @@ export const codingActivity: RouteHandler = async (request, env) => {
 
 // the cron fills kv in production; previews, local dev and fresh deploys sync on demand
 async function readOrSync(env: Env): Promise<CodingStats> {
-  const result = CodingStats.safeParse(
-    await env.CACHE.get(CODING_STATS_KEY, "json"),
-  );
+  const result = CodingStats.safeParse(await env.CACHE.get(CODING_STATS_KEY, "json"));
   return result.success ? result.data : syncWakaTime(env);
 }
 

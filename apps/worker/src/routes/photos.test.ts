@@ -51,23 +51,14 @@ describe("photos", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     await photos(
       new Request(ROUTE_URL),
-      withGallery(
-        JSON.stringify([
-          visible,
-          { ...visible, file: "website03.jpeg", alt: "" },
-        ]),
-      ),
+      withGallery(JSON.stringify([visible, { ...visible, file: "website03.jpeg", alt: "" }])),
       ctx,
     );
     expect(String(log.mock.calls[0]?.[0])).toContain("[1].alt");
   });
 
   it("rejects query strings", async () => {
-    const response = await photos(
-      new Request(`${ROUTE_URL}?x=1`),
-      fakeEnv().env,
-      ctx,
-    );
+    const response = await photos(new Request(`${ROUTE_URL}?x=1`), fakeEnv().env, ctx);
     expect(response.status).toBe(400);
   });
 });

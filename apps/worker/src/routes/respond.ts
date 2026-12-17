@@ -17,17 +17,8 @@ export function json(
   return Response.json(body, { status, headers });
 }
 
-export function error(
-  status: number,
-  message: string,
-  retryAfterSeconds?: number,
-): Response {
-  return json(
-    { error: message } satisfies APIError,
-    status,
-    ERROR_TTL_SECONDS,
-    retryAfterSeconds,
-  );
+export function error(status: number, message: string, retryAfterSeconds?: number): Response {
+  return json({ error: message } satisfies APIError, status, ERROR_TTL_SECONDS, retryAfterSeconds);
 }
 
 // every distinct query string is its own cache entry, so routes refuse them

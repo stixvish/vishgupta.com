@@ -13,12 +13,7 @@ function u16(value: number, little: boolean): number[] {
 }
 
 function u32(value: number, little: boolean): number[] {
-  const bytes = [
-    value >>> 24,
-    (value >>> 16) & 0xff,
-    (value >>> 8) & 0xff,
-    value & 0xff,
-  ];
+  const bytes = [value >>> 24, (value >>> 16) & 0xff, (value >>> 8) & 0xff, value & 0xff];
   return little ? bytes.reverse() : bytes;
 }
 
@@ -65,13 +60,7 @@ const iphoneLike = new Uint8Array([
 
 describe("stripMetadata", () => {
   it("keeps the image and colour profile, and drops everything else", () => {
-    expect([...stripMetadata(iphoneLike)]).toEqual([
-      ...SOI,
-      ...JFIF,
-      ...ICC,
-      ...TABLES,
-      ...SCAN,
-    ]);
+    expect([...stripMetadata(iphoneLike)]).toEqual([...SOI, ...JFIF, ...ICC, ...TABLES, ...SCAN]);
   });
 
   it("produces a jpeg it can read again, with nothing left to strip", () => {
@@ -111,9 +100,7 @@ describe("readOrientation", () => {
   });
 
   it("is null without exif", () => {
-    expect(
-      readOrientation(new Uint8Array([...SOI, ...JFIF, ...SCAN])),
-    ).toBeNull();
+    expect(readOrientation(new Uint8Array([...SOI, ...JFIF, ...SCAN]))).toBeNull();
   });
 });
 
@@ -132,23 +119,12 @@ const HUFFMAN = segment(0xc4, [0, 0]);
 
 describe("readSize", () => {
   it("reads width and height from the frame header", () => {
-    const bytes = new Uint8Array([
-      ...SOI,
-      ...JFIF,
-      ...exif(6),
-      ...frame(1536, 2048),
-      ...SCAN,
-    ]);
+    const bytes = new Uint8Array([...SOI, ...JFIF, ...exif(6), ...frame(1536, 2048), ...SCAN]);
     expect(readSize(bytes)).toEqual({ width: 1536, height: 2048 });
   });
 
   it("skips a huffman table that shares the frame marker range", () => {
-    const bytes = new Uint8Array([
-      ...SOI,
-      ...HUFFMAN,
-      ...frame(800, 600),
-      ...SCAN,
-    ]);
+    const bytes = new Uint8Array([...SOI, ...HUFFMAN, ...frame(800, 600), ...SCAN]);
     expect(readSize(bytes)).toEqual({ width: 800, height: 600 });
   });
 

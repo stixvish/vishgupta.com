@@ -33,9 +33,7 @@ describe("parseDiary", () => {
   });
 
   it("decodes entities in titles", () => {
-    const [item] = parseDiary(
-      feed(diaryItem({ title: "White Men Can&#039;t Jump" })),
-    );
+    const [item] = parseDiary(feed(diaryItem({ title: "White Men Can&#039;t Jump" })));
     expect(item?.["letterboxd:filmTitle"]).toBe("White Men Can't Jump");
   });
 
@@ -45,8 +43,6 @@ describe("parseDiary", () => {
   });
 
   it("rejects an unexpected yes/no value", () => {
-    expect(() => parseDiary(feed(diaryItem({ liked: "Maybe" })))).toThrow(
-      ZodError,
-    );
+    expect(() => parseDiary(feed(diaryItem({ liked: "Maybe" })))).toThrow(ZodError);
   });
 });

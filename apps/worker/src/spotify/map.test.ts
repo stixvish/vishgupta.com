@@ -8,13 +8,11 @@ describe("toContext", () => {
   const track = remoteTrack();
 
   it("maps liked songs from the known contexts", () => {
-    expect(toContext(context("playlist", LIKED_SONGS_ID), track, null)).toEqual(
-      {
-        type: "liked-songs",
-        name: "Liked Songs",
-        url: null,
-      },
-    );
+    expect(toContext(context("playlist", LIKED_SONGS_ID), track, null)).toEqual({
+      type: "liked-songs",
+      name: "Liked Songs",
+      url: null,
+    });
   });
 
   it("names an album context after the track's album", () => {
@@ -86,9 +84,7 @@ describe("toTrack", () => {
 
   it("attaches artist images from the lookup", () => {
     const images = [{ url: "https://i.scdn.co/image/artist-320", width: 320 }];
-    expect(
-      toTrack(remoteTrack(), new Map([["a1", images]])).artists[0]?.images,
-    ).toEqual(images);
+    expect(toTrack(remoteTrack(), new Map([["a1", images]])).artists[0]?.images).toEqual(images);
   });
 
   it("gives artists without a lookup result no images", () => {

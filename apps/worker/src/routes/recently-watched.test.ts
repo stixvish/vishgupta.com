@@ -28,9 +28,7 @@ describe("recentlyWatched", () => {
 
   it("syncs on demand when nothing is stored", async () => {
     const { env, store } = fakeEnv();
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(feed(diaryItem())),
-    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(feed(diaryItem())));
     const response = await recentlyWatched(new Request(URL), env, ctx);
     expect(response.status).toBe(200);
     expect(store.has(RECENTLY_WATCHED_KEY)).toBe(true);
@@ -40,32 +38,20 @@ describe("recentlyWatched", () => {
     const { env } = fakeEnv({
       [RECENTLY_WATCHED_KEY]: JSON.stringify({ old: "shape" }),
     });
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response(feed()));
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(feed()));
     await recentlyWatched(new Request(URL), env, ctx);
     expect(fetchSpy).toHaveBeenCalledOnce();
   });
 
   it("reports letterboxd being down", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(null, { status: 500 }),
-    );
-    const response = await recentlyWatched(
-      new Request(URL),
-      fakeEnv().env,
-      ctx,
-    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 500 }));
+    const response = await recentlyWatched(new Request(URL), fakeEnv().env, ctx);
     expect(response.status).toBe(503);
   });
 
   it("rejects query strings", async () => {
-    const response = await recentlyWatched(
-      new Request(`${URL}?x=1`),
-      fakeEnv().env,
-      ctx,
-    );
+    const response = await recentlyWatched(new Request(`${URL}?x=1`), fakeEnv().env, ctx);
     expect(response.status).toBe(400);
   });
 });
