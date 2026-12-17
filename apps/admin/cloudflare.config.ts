@@ -15,6 +15,12 @@ export default defineConfig(() => ({
     previewUrls: false,
     env: {
       CONTENT: bindings.kv({ id: KV_CONTENT_ID }),
+      ACCESS_TEAM_DOMAIN: bindings.text(
+        "https://stixvish.cloudflareaccess.com",
+      ),
+      ACCESS_AUD: bindings.text(
+        "afa31d2b9b6eea538fe4fb9fd4df8678547cce9d97f90382e3faf72f11bd2b06",
+      ),
     },
   },
 }));
