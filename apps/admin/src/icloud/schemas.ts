@@ -62,12 +62,8 @@ export const Master = z.object({
   fields: z.object({
     itemType: field(z.string()),
     resJPEGMedRes: field(Rendition).optional(),
-    resJPEGMedWidth: field(z.int().positive()).optional(),
-    resJPEGMedHeight: field(z.int().positive()).optional(),
     resJPEGMedFingerprint: field(z.string().min(1)).optional(),
     resOriginalRes: field(Rendition).optional(),
-    resOriginalWidth: field(z.int().positive()).optional(),
-    resOriginalHeight: field(z.int().positive()).optional(),
     resOriginalFingerprint: field(z.string().min(1)).optional(),
     resOriginalFileType: field(z.string()).optional(),
   }),
