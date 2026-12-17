@@ -16,7 +16,9 @@ jobs:
     name: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: production
+    environment:
+      name: production
+      url: https://vishgupta.com
     env:
       LEFTHOOK: 0
     steps:
