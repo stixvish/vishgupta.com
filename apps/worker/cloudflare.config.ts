@@ -14,6 +14,9 @@ export default defineConfig(({ isPreview }) => ({
     observability: {
       enabled: true,
     },
+    domains: ["vishgupta.com"],
+    workersDev: false,
+    previewUrls: true,
     assets: {
       notFoundHandling: "404-page",
       runWorkerFirst: ["/api/*"],
