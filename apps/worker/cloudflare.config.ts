@@ -28,6 +28,7 @@ export default defineConfig(({ isPreview }) => ({
       SPOTIFY_CLIENT_ID: bindings.text("61f593a9a3104104925c1f4dda152f15"),
       SPOTIFY_CLIENT_SECRET: bindings.secret(),
       SPOTIFY_REFRESH_TOKEN: bindings.secret(),
+      WAKATIME_TOKEN: bindings.secret(),
       CACHE: bindings.kv({
         id: isPreview ? KV_CACHE.preview : KV_CACHE.production,
       }),

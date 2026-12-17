@@ -1,9 +1,11 @@
 import { syncLetterboxd } from "./letterboxd/sync.ts";
+import { syncWakaTime } from "./wakatime/sync.ts";
 
 type Job = (env: Env) => Promise<unknown>;
 
 const jobs: Record<string, Job> = {
   letterboxd: syncLetterboxd,
+  wakatime: syncWakaTime,
 };
 
 // every job runs even if another fails; failures are logged, then reported together
