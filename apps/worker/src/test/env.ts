@@ -31,6 +31,7 @@ export function fakeEnv(
     SPOTIFY_CLIENT_SECRET: "client-secret",
     SPOTIFY_REFRESH_TOKEN: "refresh-token",
     WAKATIME_TOKEN: "waka-token",
+    OPENXBL_API_KEY: "openxbl-key",
   } as unknown as Env;
   return { env, store: cache.store, content: content.store };
 }
