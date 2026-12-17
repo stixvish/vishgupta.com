@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JpegError, readOrientation, stripMetadata } from "./jpeg.ts";
+import { JpegError, readOrientation, readSize, stripMetadata } from "./jpeg.ts";
 
 const ascii = (text: string) => [...text].map((char) => char.charCodeAt(0));
 
@@ -114,5 +114,61 @@ describe("readOrientation", () => {
     expect(
       readOrientation(new Uint8Array([...SOI, ...JFIF, ...SCAN])),
     ).toBeNull();
+  });
+});
+
+// a baseline frame header: 8-bit, 3 components; height comes before width
+function frame(width: number, height: number, marker = 0xc0): number[] {
+  return segment(marker, [
+    8,
+    ...u16(height, false),
+    ...u16(width, false),
+    3,
+    ...[1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1],
+  ]);
+}
+
+const HUFFMAN = segment(0xc4, [0, 0]);
+
+describe("readSize", () => {
+  it("reads width and height from the frame header", () => {
+    const bytes = new Uint8Array([
+      ...SOI,
+      ...JFIF,
+      ...exif(6),
+      ...frame(1536, 2048),
+      ...SCAN,
+    ]);
+    expect(readSize(bytes)).toEqual({ width: 1536, height: 2048 });
+  });
+
+  it("skips a huffman table that shares the frame marker range", () => {
+    const bytes = new Uint8Array([
+      ...SOI,
+      ...HUFFMAN,
+      ...frame(800, 600),
+      ...SCAN,
+    ]);
+    expect(readSize(bytes)).toEqual({ width: 800, height: 600 });
+  });
+
+  it("reads progressive jpegs", () => {
+    const bytes = new Uint8Array([...SOI, ...frame(4032, 3024, 0xc2), ...SCAN]);
+    expect(readSize(bytes)).toEqual({ width: 4032, height: 3024 });
+  });
+
+  it("works on a slice of a larger buffer", () => {
+    const whole = new Uint8Array([0, 0, ...SOI, ...frame(10, 20), ...SCAN]);
+    expect(readSize(whole.subarray(2))).toEqual({ width: 10, height: 20 });
+  });
+
+  it.each([
+    { why: "it isn't a jpeg", bytes: ascii("GIF89a") },
+    {
+      why: "the image data comes before any frame header",
+      bytes: [...SOI, ...JFIF, ...SCAN],
+    },
+  ])("rejects input when $why", ({ bytes }) => {
+    expect(() => readSize(new Uint8Array(bytes))).toThrow(JpegError);
   });
 });

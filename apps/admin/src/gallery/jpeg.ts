@@ -125,3 +125,60 @@ export function stripMetadata(bytes: Uint8Array): Uint8Array {
   }
   return out;
 }
+
+export interface Size {
+  width: number;
+  height: number;
+}
+
+// frame headers hold the pixel size; c4, c8 and cc sit in the same range but aren't frames
+function isFrame(marker: number): boolean {
+  return (
+    marker >= 0xc0 &&
+    marker <= 0xcf &&
+    marker !== 0xc4 &&
+    marker !== 0xc8 &&
+    marker !== 0xcc
+  );
+}
+
+// the real pixel size, read from the file itself rather than trusted from icloud
+export function readSize(bytes: Uint8Array): Size {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.byteLength < 4 || view.getUint16(0) !== 0xffd8) {
+    throw new JpegError("not a jpeg");
+  }
+  let offset = 2;
+  while (offset + 4 <= view.byteLength) {
+    if (view.getUint8(offset) !== 0xff) {
+      throw new JpegError("expected a marker");
+    }
+    const marker = view.getUint8(offset + 1);
+    if (marker === 0xff) {
+      // padding byte before a marker
+      offset += 1;
+      continue;
+    }
+    if (marker === 0xda || marker === 0xd9) {
+      // image data or the end, and still no frame header
+      break;
+    }
+    const length = view.getUint16(offset + 2);
+    if (length < 2) {
+      throw new JpegError("bad segment length");
+    }
+    if (isFrame(marker)) {
+      if (offset + 9 > view.byteLength) {
+        break;
+      }
+      const height = view.getUint16(offset + 5);
+      const width = view.getUint16(offset + 7);
+      if (width === 0 || height === 0) {
+        throw new JpegError("frame has no size");
+      }
+      return { width, height };
+    }
+    offset += 2 + length;
+  }
+  throw new JpegError("no frame header");
+}

@@ -17,6 +17,7 @@ export default defineConfig(() => ({
     env: {
       CONTENT: bindings.kv({ id: KV_CONTENT_ID }),
       PHOTOS: bindings.r2({ name: "portfolio-photos" }),
+      IMAGES: bindings.images({ dev: { remote: true } }),
       ICLOUD_ALBUM_TOKEN: bindings.secret(),
       ACCESS_TEAM_DOMAIN: bindings.text(
         "https://stixvish.cloudflareaccess.com",
