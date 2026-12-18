@@ -24,9 +24,7 @@ describe("getWeekStats", () => {
     const spy = stubFetch(Response.json(statsBody()));
     await getWeekStats(fakeEnv().env);
     const init = spy.mock.calls[0]?.[1];
-    expect(new Headers(init?.headers).get("Authorization")).toBe(
-      "Bearer waka-token",
-    );
+    expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer waka-token");
   });
 
   it("is not ready while stats are calculating", async () => {
@@ -55,12 +53,8 @@ describe("getWeekStats", () => {
   });
 
   it("reports network failures as unavailable", async () => {
-    vi.spyOn(globalThis, "fetch").mockRejectedValue(
-      new TypeError("network down"),
-    );
-    const error = await getWeekStats(fakeEnv().env).catch(
-      (err: unknown) => err,
-    );
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("network down"));
+    const error = await getWeekStats(fakeEnv().env).catch((err: unknown) => err);
     expect(error).toBeInstanceOf(WakaTimeError);
     expect(error).toMatchObject({ kind: "unavailable" });
   });
@@ -77,9 +71,7 @@ describe("getDailyTotals", () => {
 describe("getLastActiveAt", () => {
   it("returns the last heartbeat", async () => {
     stubFetch(Response.json(userBody("2026-12-16T21:40:31Z")));
-    await expect(getLastActiveAt(fakeEnv().env)).resolves.toBe(
-      "2026-12-16T21:40:31Z",
-    );
+    await expect(getLastActiveAt(fakeEnv().env)).resolves.toBe("2026-12-16T21:40:31Z");
   });
 
   it("returns null without heartbeats", async () => {

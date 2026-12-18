@@ -25,13 +25,8 @@ async function get(env: Env, path: string): Promise<Response> {
   }
 
   if (response.status === 429) {
-    const retryAfter = Number.parseInt(
-      response.headers.get("Retry-After") ?? "",
-      10,
-    );
-    const body = spotify.ErrorResponse.safeParse(
-      await response.json().catch(() => null),
-    );
+    const retryAfter = Number.parseInt(response.headers.get("Retry-After") ?? "", 10);
+    const body = spotify.ErrorResponse.safeParse(await response.json().catch(() => null));
     const kind =
       body.success && body.data.error.reason === "QUOTA_EXCEEDED"
         ? "quota-exceeded"
@@ -44,10 +39,7 @@ async function get(env: Env, path: string): Promise<Response> {
   }
 
   if (response.status >= 500) {
-    throw new SpotifyError(
-      "unavailable",
-      `${path} returned ${response.status}`,
-    );
+    throw new SpotifyError("unavailable", `${path} returned ${response.status}`);
   }
 
   return response;
@@ -57,9 +49,7 @@ function unexpected(path: string, response: Response): SpotifyError {
   return new SpotifyError("unavailable", `${path} returned ${response.status}`);
 }
 
-export async function getCurrentlyPlaying(
-  env: Env,
-): Promise<spotify.CurrentlyPlaying | null> {
+export async function getCurrentlyPlaying(env: Env): Promise<spotify.CurrentlyPlaying | null> {
   const path = "/me/player/currently-playing";
   const response = await get(env, path);
 
@@ -74,9 +64,7 @@ export async function getCurrentlyPlaying(
   return spotify.CurrentlyPlaying.parse(await response.json());
 }
 
-export async function getLastPlayed(
-  env: Env,
-): Promise<spotify.PlayHistory | null> {
+export async function getLastPlayed(env: Env): Promise<spotify.PlayHistory | null> {
   const path = "/me/player/recently-played?limit=1";
   const response = await get(env, path);
 
@@ -88,10 +76,7 @@ export async function getLastPlayed(
   return items[0] ?? null;
 }
 
-export async function getPlaylistName(
-  env: Env,
-  id: string,
-): Promise<string | null> {
+export async function getPlaylistName(env: Env, id: string): Promise<string | null> {
   const path = `/playlists/${encodeURIComponent(id)}?fields=name`;
   const response = await get(env, path);
 

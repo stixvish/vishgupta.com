@@ -1,9 +1,7 @@
 import type * as spotify from "../spotify/schemas.ts";
 
 // a minimal valid track; override only what a test cares about
-export function remoteTrack(
-  overrides: Partial<spotify.RemoteTrack> = {},
-): spotify.RemoteTrack {
+export function remoteTrack(overrides: Partial<spotify.RemoteTrack> = {}): spotify.RemoteTrack {
   return {
     is_local: false,
     name: "Song",

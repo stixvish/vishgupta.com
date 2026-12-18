@@ -60,8 +60,6 @@ async function resolveContext(
   track: spotify.RemoteTrack,
 ) {
   const playlistId = playlistIdToLookUp(context);
-  const playlistName = playlistId
-    ? await getCachedPlaylistName(env, playlistId)
-    : null;
+  const playlistName = playlistId ? await getCachedPlaylistName(env, playlistId) : null;
   return toContext(context, track, playlistName);
 }

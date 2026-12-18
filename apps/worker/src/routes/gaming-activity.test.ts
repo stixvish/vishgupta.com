@@ -8,11 +8,7 @@ import { gamingActivity } from "./gaming-activity.ts";
 const ROUTE_URL = "https://vishgupta.com/api/gaming-activity";
 const ctx = {} as ExecutionContext;
 
-const snapshot = toSnapshot(
-  settings(),
-  [title()],
-  new Date("2026-12-17T06:00:00.000Z"),
-);
+const snapshot = toSnapshot(settings(), [title()], new Date("2026-12-17T06:00:00.000Z"));
 
 interface Handlers {
   account?: () => Response;
@@ -48,11 +44,7 @@ afterEach(() => {
 describe("gamingActivity", () => {
   it("combines the snapshot with what's playing now", async () => {
     const spy = stubXbox({ presence: () => Response.json(body(online())) });
-    const response = await gamingActivity(
-      new Request(ROUTE_URL),
-      stored().env,
-      ctx,
-    );
+    const response = await gamingActivity(new Request(ROUTE_URL), stored().env, ctx);
     const data = (await response.json()) as {
       playing: { name: string } | null;
       profiles: unknown[];
@@ -65,11 +57,7 @@ describe("gamingActivity", () => {
   it("still answers when the presence check fails", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     stubXbox({ presence: () => new Response(null, { status: 500 }) });
-    const response = await gamingActivity(
-      new Request(ROUTE_URL),
-      stored().env,
-      ctx,
-    );
+    const response = await gamingActivity(new Request(ROUTE_URL), stored().env, ctx);
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ playing: null });
   });
@@ -86,8 +74,7 @@ describe("gamingActivity", () => {
   it("syncs on demand when nothing is stored", async () => {
     const { env, store } = fakeEnv();
     stubXbox({
-      account: () =>
-        Response.json(body({ profileUsers: [{ settings: settings() }] })),
+      account: () => Response.json(body({ profileUsers: [{ settings: settings() }] })),
       titles: () => Response.json(body({ titles: [title()] })),
       presence: () => Response.json(body({ state: "Offline" })),
     });
@@ -103,20 +90,12 @@ describe("gamingActivity", () => {
       titles: () => Response.json(body({ titles: [] })),
       presence: () => Response.json(body({ state: "Offline" })),
     });
-    const response = await gamingActivity(
-      new Request(ROUTE_URL),
-      fakeEnv().env,
-      ctx,
-    );
+    const response = await gamingActivity(new Request(ROUTE_URL), fakeEnv().env, ctx);
     expect(response.status).toBe(503);
   });
 
   it("rejects query strings", async () => {
-    const response = await gamingActivity(
-      new Request(`${ROUTE_URL}?x=1`),
-      fakeEnv().env,
-      ctx,
-    );
+    const response = await gamingActivity(new Request(`${ROUTE_URL}?x=1`), fakeEnv().env, ctx);
     expect(response.status).toBe(400);
   });
 });

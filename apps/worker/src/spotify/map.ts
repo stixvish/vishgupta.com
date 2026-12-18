@@ -4,9 +4,7 @@ import type * as spotify from "./schemas.ts";
 // the contract's building blocks, taken from NowPlaying itself
 type Track = NowPlaying["track"];
 type Image = Track["album"]["images"][number];
-type Context = NonNullable<
-  Extract<NowPlaying, { status: "playing" }>["context"]
->;
+type Context = NonNullable<Extract<NowPlaying, { status: "playing" }>["context"]>;
 
 // contexts spotify reports in ways we can't describe from the api alone
 const KNOWN_CONTEXTS: Record<string, Context> = {
@@ -49,9 +47,7 @@ export function toTrack(
 }
 
 // the playlist id to look up a name for, or null if no lookup is needed
-export function playlistIdToLookUp(
-  context: spotify.Context | null,
-): string | null {
+export function playlistIdToLookUp(context: spotify.Context | null): string | null {
   if (context?.type !== "playlist" || KNOWN_CONTEXTS[context.uri]) {
     return null;
   }
@@ -82,16 +78,12 @@ export function toContext(
         : null;
 
     case "artist": {
-      const artist = track.artists.find(
-        (a) => `spotify:artist:${a.id}` === context.uri,
-      );
+      const artist = track.artists.find((a) => `spotify:artist:${a.id}` === context.uri);
       return artist ? { type: "artist", name: artist.name, url } : null;
     }
 
     case "playlist":
-      return playlistName === null
-        ? null
-        : { type: "playlist", name: playlistName, url };
+      return playlistName === null ? null : { type: "playlist", name: playlistName, url };
 
     default:
       // shows, collections and anything else we don't describe

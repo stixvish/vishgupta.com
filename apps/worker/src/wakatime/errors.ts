@@ -1,5 +1,4 @@
-export type WakaTimeErrorKind =
-  "auth" | "not-ready" | "rate-limited" | "unavailable";
+export type WakaTimeErrorKind = "auth" | "not-ready" | "rate-limited" | "unavailable";
 
 export class WakaTimeError extends Error {
   constructor(

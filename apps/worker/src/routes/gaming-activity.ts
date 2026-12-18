@@ -17,17 +17,9 @@ export const gamingActivity: RouteHandler = async (request, env) => {
   }
 
   try {
-    const [snapshot, presence] = await Promise.all([
-      readOrSync(env),
-      livePresence(env),
-    ]);
-    const playing =
-      presence === null ? null : toPlaying(presence, snapshot.recent);
-    return json(
-      toActivity(snapshot, playing) satisfies GamingActivity,
-      200,
-      TTL_SECONDS,
-    );
+    const [snapshot, presence] = await Promise.all([readOrSync(env), livePresence(env)]);
+    const playing = presence === null ? null : toPlaying(presence, snapshot.recent);
+    return json(toActivity(snapshot, playing) satisfies GamingActivity, 200, TTL_SECONDS);
   } catch (err) {
     if (err instanceof XboxError) {
       console.error(`xbox ${err.kind}: ${err.message}`, err.cause);
@@ -44,9 +36,7 @@ export const gamingActivity: RouteHandler = async (request, env) => {
 
 // the cron fills kv in production; previews, local dev and fresh deploys sync on demand
 async function readOrSync(env: Env): Promise<XboxSnapshot> {
-  const result = XboxSnapshot.safeParse(
-    await env.CACHE.get(XBOX_SNAPSHOT_KEY, "json"),
-  );
+  const result = XboxSnapshot.safeParse(await env.CACHE.get(XBOX_SNAPSHOT_KEY, "json"));
   return result.success ? result.data : syncXbox(env);
 }
 
@@ -57,9 +47,7 @@ async function livePresence(env: Env): Promise<Presence | null> {
   } catch (err) {
     // openxbl sends occasional 429s even with quota left; that's expected, not an error
     const log =
-      err instanceof XboxError && err.kind === "rate-limited"
-        ? console.warn
-        : console.error;
+      err instanceof XboxError && err.kind === "rate-limited" ? console.warn : console.error;
     log("xbox presence check failed", err);
     return null;
   }

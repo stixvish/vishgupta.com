@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { diaryItem, feed } from "../test/letterboxd.ts";
 import { parseDiary } from "./feed.ts";
-import {
-  MAX_ENTRIES,
-  toEntry,
-  toPosterUrl,
-  toRecentlyWatched,
-  toReview,
-} from "./map.ts";
+import { MAX_ENTRIES, toEntry, toPosterUrl, toRecentlyWatched, toReview } from "./map.ts";
 
 const POSTER = `<p><img src="https://a.ltrbxd.com/poster.jpg?v=1"/></p>`;
 
@@ -22,9 +16,7 @@ function item(options: Parameters<typeof diaryItem>[0] = {}) {
 
 describe("toReview", () => {
   it("returns the review as plain text", () => {
-    expect(
-      toReview(item({ description: `${POSTER} <p>Loved it.</p>` })),
-    ).toEqual({
+    expect(toReview(item({ description: `${POSTER} <p>Loved it.</p>` }))).toEqual({
       text: "Loved it.",
       spoilers: false,
     });
@@ -50,9 +42,7 @@ describe("toReview", () => {
 
   it("ignores the generic text of entries without a review", () => {
     const description = `${POSTER} <p>Watched on Monday December 15, 2026.</p>`;
-    expect(
-      toReview(item({ guid: "letterboxd-watch-1", description })),
-    ).toBeNull();
+    expect(toReview(item({ guid: "letterboxd-watch-1", description }))).toBeNull();
   });
 
   it("returns null for an empty review", () => {
@@ -62,9 +52,9 @@ describe("toReview", () => {
 
 describe("toPosterUrl", () => {
   it("extracts and decodes the poster url", () => {
-    expect(
-      toPosterUrl(`<p><img src="https://a.ltrbxd.com/p.jpg?v=1&amp;w=2"/></p>`),
-    ).toBe("https://a.ltrbxd.com/p.jpg?v=1&w=2");
+    expect(toPosterUrl(`<p><img src="https://a.ltrbxd.com/p.jpg?v=1&amp;w=2"/></p>`)).toBe(
+      "https://a.ltrbxd.com/p.jpg?v=1&w=2",
+    );
   });
 
   it("returns null without a poster", () => {
@@ -89,29 +79,18 @@ describe("toRecentlyWatched", () => {
       item({ title: "Same Day B", watchedDate: "2026-06-02" }),
       item({ title: "Newest", watchedDate: "2026-08-07" }),
     ];
-    const titles = toRecentlyWatched(items, syncedAt).entries.map(
-      (entry) => entry.film.title,
-    );
-    expect(titles).toEqual([
-      "Newest",
-      "Same Day A",
-      "Same Day B",
-      "Logged Late",
-    ]);
+    const titles = toRecentlyWatched(items, syncedAt).entries.map((entry) => entry.film.title);
+    expect(titles).toEqual(["Newest", "Same Day A", "Same Day B", "Logged Late"]);
   });
 
   it("keeps only the most recent entries", () => {
     const items = Array.from({ length: MAX_ENTRIES + 2 }, (_, i) =>
       item({ watchedDate: `2026-01-${String(i + 1).padStart(2, "0")}` }),
     );
-    expect(toRecentlyWatched(items, syncedAt).entries).toHaveLength(
-      MAX_ENTRIES,
-    );
+    expect(toRecentlyWatched(items, syncedAt).entries).toHaveLength(MAX_ENTRIES);
   });
 
   it("records when it synced", () => {
-    expect(toRecentlyWatched([], syncedAt).syncedAt).toBe(
-      "2026-12-16T12:00:00.000Z",
-    );
+    expect(toRecentlyWatched([], syncedAt).syncedAt).toBe("2026-12-16T12:00:00.000Z");
   });
 });

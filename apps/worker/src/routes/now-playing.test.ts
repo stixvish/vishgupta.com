@@ -5,9 +5,7 @@ import { ttlFor } from "./now-playing.ts";
 const track: NowPlaying["track"] = {
   name: "Song",
   url: "https://open.spotify.com/track/t1",
-  artists: [
-    { name: "Artist", url: "https://open.spotify.com/artist/a1", images: [] },
-  ],
+  artists: [{ name: "Artist", url: "https://open.spotify.com/artist/a1", images: [] }],
   album: {
     name: "Album",
     url: "https://open.spotify.com/album/al1",
@@ -21,10 +19,7 @@ const track: NowPlaying["track"] = {
 
 const FETCHED_AT = "2026-12-16T00:00:00.000Z";
 
-function playback(
-  status: "playing" | "paused",
-  remainingMs: number,
-): NowPlaying {
+function playback(status: "playing" | "paused", remainingMs: number): NowPlaying {
   return {
     status,
     track,
@@ -59,8 +54,6 @@ describe("ttlFor", () => {
   });
 
   it("caches the most recent track for the full time", () => {
-    expect(
-      ttlFor({ status: "recent", track, context: null, playedAt: FETCHED_AT }),
-    ).toBe(30);
+    expect(ttlFor({ status: "recent", track, context: null, playedAt: FETCHED_AT })).toBe(30);
   });
 });

@@ -1,11 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeEnv } from "../test/env.ts";
-import {
-  lastDays,
-  statsBody,
-  summariesBody,
-  userBody,
-} from "../test/wakatime.ts";
+import { lastDays, statsBody, summariesBody, userBody } from "../test/wakatime.ts";
 import type { CodingStats } from "../wakatime/map.ts";
 import { CODING_STATS_KEY } from "../wakatime/sync.ts";
 import { codingActivity } from "./coding-activity.ts";
@@ -91,20 +86,12 @@ describe("codingActivity", () => {
       summaries: () => Response.json(summariesBody(lastDays(30))),
       user: () => Response.json(userBody(null)),
     });
-    const response = await codingActivity(
-      new Request(ROUTE_URL),
-      fakeEnv().env,
-      ctx,
-    );
+    const response = await codingActivity(new Request(ROUTE_URL), fakeEnv().env, ctx);
     expect(response.status).toBe(503);
   });
 
   it("rejects query strings", async () => {
-    const response = await codingActivity(
-      new Request(`${ROUTE_URL}?x=1`),
-      fakeEnv().env,
-      ctx,
-    );
+    const response = await codingActivity(new Request(`${ROUTE_URL}?x=1`), fakeEnv().env, ctx);
     expect(response.status).toBe(400);
   });
 });

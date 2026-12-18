@@ -7,8 +7,7 @@ export const MAX_ENTRIES = 5;
 const REVIEW_GUID_PREFIX = "letterboxd-review-";
 const POSTER_SRC = /<img[^>]+src="([^"]+)"/;
 const POSTER_PARAGRAPH = /<p>\s*<img[^>]*>\s*<\/p>/;
-const SPOILER_NOTE =
-  /<p>\s*<em>This review may contain spoilers\.<\/em>\s*<\/p>/;
+const SPOILER_NOTE = /<p>\s*<em>This review may contain spoilers\.<\/em>\s*<\/p>/;
 
 export function toPosterUrl(description: string | undefined): string | null {
   const src = description?.match(POSTER_SRC)?.[1];
@@ -21,10 +20,7 @@ export function toPosterUrl(description: string | undefined): string | null {
 
 // the description is html: a poster paragraph, an optional spoiler note, then the review
 export function toReview(item: DiaryItem): Review | null {
-  if (
-    !item.guid.startsWith(REVIEW_GUID_PREFIX) ||
-    item.description === undefined
-  ) {
+  if (!item.guid.startsWith(REVIEW_GUID_PREFIX) || item.description === undefined) {
     return null;
   }
   const html = item.description.replace(POSTER_PARAGRAPH, "");
@@ -55,10 +51,7 @@ export function toEntry(item: DiaryItem): DiaryEntry {
   };
 }
 
-export function toRecentlyWatched(
-  items: DiaryItem[],
-  syncedAt: Date,
-): RecentlyWatched {
+export function toRecentlyWatched(items: DiaryItem[], syncedAt: Date): RecentlyWatched {
   const entries = items
     .map(toEntry)
     // newest watch first; the sort is stable, so same-day watches keep the feed's order

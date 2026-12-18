@@ -18,11 +18,7 @@ export const photos: RouteHandler = async (request, env) => {
   if (gallery === null) {
     return error(500, "gallery is unavailable");
   }
-  return json(
-    { photos: toPhotos(gallery, env.IMAGES_ORIGIN) } satisfies Photos,
-    200,
-    TTL_SECONDS,
-  );
+  return json({ photos: toPhotos(gallery, env.IMAGES_ORIGIN) } satisfies Photos, 200, TTL_SECONDS);
 };
 
 // the value is edited by hand in the dashboard, so every way it can be wrong gets its own log
@@ -43,9 +39,7 @@ async function readGallery(env: Env): Promise<Gallery | null> {
 
   const result = Gallery.safeParse(value);
   if (!result.success) {
-    console.error(
-      `gallery doesn't match the schema:\n${z.prettifyError(result.error)}`,
-    );
+    console.error(`gallery doesn't match the schema:\n${z.prettifyError(result.error)}`);
     return null;
   }
   return result.data;

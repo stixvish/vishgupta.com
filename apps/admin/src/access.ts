@@ -4,9 +4,7 @@ import { createRemoteJWKSet, type JWTPayload, jwtVerify } from "jose";
 let keys: ReturnType<typeof createRemoteJWKSet> | undefined;
 
 function signingKeys(env: Env) {
-  keys ??= createRemoteJWKSet(
-    new URL("/cdn-cgi/access/certs", env.ACCESS_TEAM_DOMAIN),
-  );
+  keys ??= createRemoteJWKSet(new URL("/cdn-cgi/access/certs", env.ACCESS_TEAM_DOMAIN));
   return keys;
 }
 
@@ -14,15 +12,10 @@ function signingKeys(env: Env) {
 const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1"]);
 
 export type Caller =
-  | { kind: "local" }
-  | { kind: "user"; email: string }
-  | { kind: "service"; name: string };
+  { kind: "local" } | { kind: "user"; email: string } | { kind: "service"; name: string };
 
 // null means reject: no token, a bad signature, the wrong issuer or audience, or an expired token
-export async function authenticate(
-  request: Request,
-  env: Env,
-): Promise<Caller | null> {
+export async function authenticate(request: Request, env: Env): Promise<Caller | null> {
   if (LOCAL_HOSTNAMES.has(new URL(request.url).hostname)) {
     return { kind: "local" };
   }

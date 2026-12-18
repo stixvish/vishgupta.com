@@ -1,8 +1,4 @@
-import {
-  CodingActivity,
-  type CodingDay,
-  type LanguageShare,
-} from "@vishgupta/shared";
+import { CodingActivity, type CodingDay, type LanguageShare } from "@vishgupta/shared";
 import type { z } from "zod";
 import type { Stats, Summaries } from "./schemas.ts";
 
@@ -16,14 +12,9 @@ const IGNORED_LANGUAGES = new Set(["Other"]);
 export const CodingStats = CodingActivity.omit({ lastActiveAt: true });
 export type CodingStats = z.infer<typeof CodingStats>;
 
-export function toLanguages(
-  languages: Stats["data"]["languages"],
-): LanguageShare[] {
+export function toLanguages(languages: Stats["data"]["languages"]): LanguageShare[] {
   return languages
-    .filter(
-      (language) =>
-        !IGNORED_LANGUAGES.has(language.name) && language.total_seconds > 0,
-    )
+    .filter((language) => !IGNORED_LANGUAGES.has(language.name) && language.total_seconds > 0)
     .toSorted((a, b) => b.total_seconds - a.total_seconds)
     .slice(0, MAX_LANGUAGES)
     .map((language) => ({

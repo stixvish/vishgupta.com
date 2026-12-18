@@ -44,10 +44,7 @@ const LocalTrack = z.object({
   is_local: z.literal(true),
 });
 
-export const Track = z.discriminatedUnion("is_local", [
-  RemoteTrack,
-  LocalTrack,
-]);
+export const Track = z.discriminatedUnion("is_local", [RemoteTrack, LocalTrack]);
 export type Track = z.infer<typeof Track>;
 
 export const Context = z.object({

@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lastDays, statsBody, summariesBody } from "../test/wakatime.ts";
-import {
-  MAX_DAYS,
-  MAX_LANGUAGES,
-  toCodingStats,
-  toDays,
-  toLanguages,
-} from "./map.ts";
+import { MAX_DAYS, MAX_LANGUAGES, toCodingStats, toDays, toLanguages } from "./map.ts";
 
 function language(name: string, totalSeconds: number) {
   return { name, total_seconds: totalSeconds, percent: totalSeconds / 100 };
@@ -14,11 +8,7 @@ function language(name: string, totalSeconds: number) {
 
 describe("toLanguages", () => {
   it("drops other and unused languages", () => {
-    const languages = [
-      language("Other", 900),
-      language("Rust", 0),
-      language("TypeScript", 600),
-    ];
+    const languages = [language("Other", 900), language("Rust", 0), language("TypeScript", 600)];
     expect(toLanguages(languages).map((l) => l.name)).toEqual(["TypeScript"]);
   });
 

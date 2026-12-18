@@ -11,20 +11,12 @@ describe("toPhotos", () => {
   });
 
   it("leaves out hidden photos", () => {
-    const entries = [
-      galleryEntry(),
-      galleryEntry({ file: "website02.jpeg", hidden: true }),
-    ];
-    expect(toPhotos(entries, ORIGIN).map((photo) => photo.id)).toEqual([
-      "website01",
-    ]);
+    const entries = [galleryEntry(), galleryEntry({ file: "website02.jpeg", hidden: true })];
+    expect(toPhotos(entries, ORIGIN).map((photo) => photo.id)).toEqual(["website01"]);
   });
 
   it("keeps the size and focus point", () => {
-    const [photo] = toPhotos(
-      [galleryEntry({ focus: { x: 30, y: 40 } })],
-      ORIGIN,
-    );
+    const [photo] = toPhotos([galleryEntry({ focus: { x: 30, y: 40 } })], ORIGIN);
     expect(photo).toMatchObject({
       width: 3024,
       height: 4032,
