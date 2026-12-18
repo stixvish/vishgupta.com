@@ -1,0 +1,38 @@
+/* just enough to use; commit 3c does the real styling */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.frame {
+  position: relative;
+  cursor: crosshair;
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* the click goes through to the image underneath */
+.dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px black;
+  pointer-events: none;
+}
+
+.field textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.status[data-tone="error"] {
+  color: crimson;
+}

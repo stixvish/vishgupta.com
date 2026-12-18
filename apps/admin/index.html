@@ -5,9 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>gallery · admin</title>
+    <link rel="stylesheet" href="/page/styles.css">
   </head>
   <body>
-    <main id="app"></main>
+    <header class="bar">
+      <h1>gallery</h1>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </header>
+    <main id="grid" class="grid"></main>
+
+    <template id="card">
+      <article class="card">
+        <div class="frame">
+          <img alt="">
+          <span class="dot" aria-hidden="true"></span>
+        </div>
+        <label class="field">
+          <span>alt text</span>
+          <textarea rows="3"></textarea>
+        </label>
+        <label class="toggle">
+          <input type="checkbox">
+          <span>hide on the site</span>
+        </label>
+        <p class="state"></p>
+      </article>
+    </template>
+
     <script type="module" src="/page/main.ts"></script>
   </body>
 </html>

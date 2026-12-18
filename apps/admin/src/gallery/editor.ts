@@ -8,20 +8,12 @@ import {
 import { z } from "zod";
 import { error, json } from "../respond.ts";
 import { readStored } from "../store.ts";
+import type { EditorGallery } from "./editor-types.ts";
 
 // one fixed size, so each photo costs at most one transformation a month
 const THUMBNAIL_OPTIONS = "width=480,fit=scale-down,format=auto";
 // the page sends the whole map; alt text for a few hundred photos fits easily
 const MAX_BODY_CHARS = 100_000;
-
-export interface EditorPhoto extends SyncedPhoto {
-  thumbnail: string;
-}
-
-export interface EditorGallery {
-  photos: EditorPhoto[];
-  edits: GalleryEdits;
-}
 
 export function toEditorGallery(
   photos: SyncedPhoto[],
