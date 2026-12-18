@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "./index.ts";
 
+// what workers receive; a request built outside a fetch call defaults to the outgoing kind
+type IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
+
+// enough for authenticate(); requests to localhost skip the token check
+const ACCESS_ENV = {
+  ACCESS_TEAM_DOMAIN: "https://test.cloudflareaccess.com",
+  ACCESS_AUD: "test",
+} as unknown as Env;
+
 const SYNCED = JSON.stringify({
   syncToken: "token",
   photos: [
@@ -15,54 +24,106 @@ const SYNCED = JSON.stringify({
   ],
 });
 
-function withContent(entries: Record<string, string>): Env {
-  const content = { get: async (key: string) => entries[key] ?? null };
-  return { ...env, CONTENT: content, IMAGES_ORIGIN: "https://img.vishgupta.com" } as unknown as Env;
+const GALLERY_URL = "http://localhost:8788/api/gallery";
+const EDITS_URL = "http://localhost:8788/api/gallery/edits";
+
+// an in-memory content namespace; the store shows what was written
+function withContent(entries: Record<string, string>) {
+  const store = new Map(Object.entries(entries));
+  const content = {
+    get: async (key: string) => store.get(key) ?? null,
+    put: async (key: string, value: string) => {
+      store.set(key, value);
+    },
+  };
+  const env = { ...ACCESS_ENV, CONTENT: content, IMAGES_ORIGIN: "https://img.vishgupta.com" };
+  return { env: env as unknown as Env, store };
 }
 
-const GALLERY_URL = "http://localhost:8788/api/gallery";
+function save(body: string, contentType = "application/json"): IncomingRequest {
+  return new Request<unknown, IncomingRequestCfProperties>(EDITS_URL, {
+    method: "PUT",
+    headers: { "Content-Type": contentType },
+    body,
+  });
+}
 
-const env = {
-  ACCESS_TEAM_DOMAIN: "https://test.cloudflareaccess.com",
-  ACCESS_AUD: "test",
-} as unknown as Env;
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
-afterEach(() => vi.restoreAllMocks());
-
-describe("admin worker", () => {
+describe("access", () => {
   it("refuses requests without an access token", async () => {
-    const response = await worker.fetch(new Request("https://admin.vishgupta.com/api/health"), env);
+    const response = await worker.fetch(
+      new Request("https://admin.vishgupta.com/api/health"),
+      ACCESS_ENV,
+    );
     expect(response.status).toBe(403);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
 
   it("answers locally without one", async () => {
-    const response = await worker.fetch(new Request("http://localhost:8788/api/health"), env);
+    const response = await worker.fetch(
+      new Request("http://localhost:8788/api/health"),
+      ACCESS_ENV,
+    );
     expect(response.status).toBe(200);
   });
 });
 
-it("lists the synced photos with their edits", async () => {
-  const response = await worker.fetch(
-    new Request(GALLERY_URL),
-    withContent({ "gallery:synced": SYNCED, "gallery:edits": '{"a1":{"alt":"A lake"}}' }),
-  );
-  expect(response.headers.get("Cache-Control")).toBe("no-store");
-  const body = (await response.json()) as { photos: { id: string }[]; edits: unknown };
-  expect(body.photos.map((photo) => photo.id)).toEqual(["a1"]);
-  expect(body.edits).toEqual({ a1: { alt: "A lake" } });
+describe("GET /api/gallery", () => {
+  it("lists the synced photos with their edits", async () => {
+    const { env } = withContent({
+      "gallery:synced": SYNCED,
+      "gallery:edits": '{"a1":{"alt":"A lake"}}',
+    });
+    const response = await worker.fetch(new Request(GALLERY_URL), env);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    const body = (await response.json()) as { photos: { id: string }[]; edits: unknown };
+    expect(body.photos.map((photo) => photo.id)).toEqual(["a1"]);
+    expect(body.edits).toEqual({ a1: { alt: "A lake" } });
+  });
+
+  it("lists nothing before the first sync", async () => {
+    const { env } = withContent({});
+    const response = await worker.fetch(new Request(GALLERY_URL), env);
+    expect(await response.json()).toEqual({ photos: [], edits: {} });
+  });
+
+  it("refuses to show broken edits as empty", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { env } = withContent({ "gallery:synced": SYNCED, "gallery:edits": "{" });
+    const response = await worker.fetch(new Request(GALLERY_URL), env);
+    expect(response.status).toBe(500);
+  });
 });
 
-it("lists nothing before the first sync", async () => {
-  const response = await worker.fetch(new Request(GALLERY_URL), withContent({}));
-  expect(await response.json()).toEqual({ photos: [], edits: {} });
-});
+describe("PUT /api/gallery/edits", () => {
+  it("saves the whole edits map", async () => {
+    const { env, store } = withContent({});
+    const response = await worker.fetch(save('{"a1":{"alt":"A lake"}}'), env);
+    expect(response.status).toBe(200);
+    expect(JSON.parse(store.get("gallery:edits") ?? "")).toEqual({ a1: { alt: "A lake" } });
+  });
 
-it("refuses to show broken edits as empty", async () => {
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  const response = await worker.fetch(
-    new Request(GALLERY_URL),
-    withContent({ "gallery:synced": SYNCED, "gallery:edits": "{" }),
-  );
-  expect(response.status).toBe(500);
+  it("drops fields the schema doesn't know", async () => {
+    const { env, store } = withContent({});
+    await worker.fetch(save('{"a1":{"alt":"A lake","extra":true}}'), env);
+    expect(JSON.parse(store.get("gallery:edits") ?? "")).toEqual({ a1: { alt: "A lake" } });
+  });
+
+  it.each<{ why: string; request: () => IncomingRequest; status: number }>([
+    { why: "an empty alt text", request: () => save('{"a1":{"alt":""}}'), status: 400 },
+    { why: "a body that isn't json", request: () => save("{"), status: 400 },
+    {
+      why: "a form post",
+      request: () => save("alt=x", "application/x-www-form-urlencoded"),
+      status: 415,
+    },
+  ])("refuses $why and writes nothing", async ({ request, status }) => {
+    const { env, store } = withContent({});
+    const response = await worker.fetch(request(), env);
+    expect(response.status).toBe(status);
+    expect(store.has("gallery:edits")).toBe(false);
+  });
 });

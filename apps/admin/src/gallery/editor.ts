@@ -5,11 +5,14 @@ import {
   SyncedGallery,
   type SyncedPhoto,
 } from "@vishgupta/shared";
+import { z } from "zod";
 import { error, json } from "../respond.ts";
 import { readStored } from "../store.ts";
 
 // one fixed size, so each photo costs at most one transformation a month
 const THUMBNAIL_OPTIONS = "width=480,fit=scale-down,format=auto";
+// the page sends the whole map; alt text for a few hundred photos fits easily
+const MAX_BODY_CHARS = 100_000;
 
 export interface EditorPhoto extends SyncedPhoto {
   thumbnail: string;
@@ -50,4 +53,28 @@ export async function getGallery(env: Env): Promise<Response> {
       env.IMAGES_ORIGIN,
     ),
   );
+}
+
+// replaces every edit at once: nothing reads before writing, so quick saves can't overwrite each other
+export async function putEdits(request: Request, env: Env): Promise<Response> {
+  const type = request.headers.get("Content-Type")?.split(";")[0]?.trim();
+  if (type !== "application/json") {
+    return error(415, "send the edits as json");
+  }
+  const text = await request.text();
+  if (text.length > MAX_BODY_CHARS) {
+    return error(413, "the edits are too large");
+  }
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return error(400, "the body isn't valid json");
+  }
+  const result = GalleryEdits.safeParse(value);
+  if (!result.success) {
+    return error(400, z.prettifyError(result.error));
+  }
+  await env.CONTENT.put(GALLERY_EDITS_KEY, JSON.stringify(result.data));
+  return json(result.data);
 }

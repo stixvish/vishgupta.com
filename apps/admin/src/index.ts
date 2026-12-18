@@ -1,6 +1,6 @@
 import type { Health } from "@vishgupta/shared";
 import { authenticate } from "./access.ts";
-import { getGallery } from "./gallery/editor.ts";
+import { getGallery, putEdits } from "./gallery/editor.ts";
 import { syncAlbum } from "./gallery/sync.ts";
 import { error, json } from "./respond.ts";
 
@@ -20,6 +20,13 @@ export default {
     }
     if (pathname === "/api/gallery" && request.method === "GET") {
       return getGallery(env);
+    }
+    if (pathname === "/api/gallery/edits" && request.method === "PUT") {
+      // service tokens are for automations; only people edit the gallery
+      if (caller.kind === "service") {
+        return error(403, "service tokens can't edit the gallery");
+      }
+      return putEdits(request, env);
     }
     return error(404, "not found");
   },
