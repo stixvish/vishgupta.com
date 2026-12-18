@@ -29,7 +29,6 @@ export const Resolved = z.object({
   ),
 });
 
-// first pass: enough to sort records; deletion markers have no type and no fields
 export const LooseRecord = z.looseObject({
   recordName: z.string().optional(),
   recordType: z.string().optional(),

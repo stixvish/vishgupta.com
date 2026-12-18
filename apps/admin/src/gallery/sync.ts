@@ -50,8 +50,8 @@ export async function syncAlbum(env: Env): Promise<void> {
   const keptIds = new Set(kept.map((photo) => photo.id));
   const waiting = listing.candidates.filter((candidate) => !keptIds.has(candidate.id));
 
-  for (const photo of removed) {
-    await env.PHOTOS.delete(photo.file);
+  for (const file of unusedFiles(removed, files.values())) {
+    await env.PHOTOS.delete(file);
   }
 
   const added: SyncedPhoto[] = [];
@@ -79,6 +79,12 @@ export async function syncAlbum(env: Env): Promise<void> {
   console.log(
     `album: ${added.length} added, ${removed.length} removed, ${skipped} skipped, ${left} left`,
   );
+}
+
+// files no album photo uses any more; two entries can share one image, so a shared file stays
+export function unusedFiles(removed: SyncedPhoto[], inUse: Iterable<string>): string[] {
+  const used = new Set(inUse);
+  return [...new Set(removed.map((photo) => photo.file))].filter((file) => !used.has(file));
 }
 
 async function readSynced(env: Env): Promise<SyncedGallery> {
