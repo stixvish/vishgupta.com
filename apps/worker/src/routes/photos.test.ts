@@ -1,20 +1,25 @@
+import { GALLERY_EDITS_KEY, GALLERY_SYNCED_KEY } from "@vishgupta/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeEnv } from "../test/env.ts";
-import { GALLERY_KEY, photos } from "./photos.ts";
+import { photos } from "./photos.ts";
 
 const ROUTE_URL = "https://vishgupta.com/api/photos";
 const ctx = {} as ExecutionContext;
+const HASH = "a".repeat(32);
 
-const visible = {
-  file: "website01.jpeg",
-  alt: "A lake at dusk",
-  width: 3024,
-  height: 4032,
+const photo = {
+  id: "a1",
+  masterId: "m1",
+  file: `${HASH}.jpg`,
+  width: 1536,
+  height: 2048,
+  addedAt: "2026-12-01T00:00:00.000Z",
 };
-const hidden = { ...visible, file: "website02.jpeg", hidden: true };
+const SYNCED = JSON.stringify({ syncToken: "token", photos: [photo] });
+const EDITS = JSON.stringify({ a1: { alt: "A lake at dusk" } });
 
-function withGallery(value: string) {
-  return fakeEnv({}, { [GALLERY_KEY]: value }).env;
+function withContent(entries: Record<string, string>) {
+  return fakeEnv({}, entries).env;
 }
 
 afterEach(() => {
@@ -22,39 +27,56 @@ afterEach(() => {
 });
 
 describe("photos", () => {
-  it("serves visible photos for ten minutes", async () => {
-    const response = await photos(
-      new Request(ROUTE_URL),
-      withGallery(JSON.stringify([visible, hidden])),
-      ctx,
-    );
+  it("serves photos with alt text for ten minutes", async () => {
+    const env = withContent({ [GALLERY_SYNCED_KEY]: SYNCED, [GALLERY_EDITS_KEY]: EDITS });
+    const response = await photos(new Request(ROUTE_URL), env, ctx);
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=600");
     const body = (await response.json()) as { photos: { id: string }[] };
-    expect(body.photos.map((photo) => photo.id)).toEqual(["website01"]);
+    expect(body.photos.map((listed) => listed.id)).toEqual([HASH]);
   });
 
-  it.each([
-    { why: "the gallery is missing", env: () => fakeEnv().env },
-    { why: "the gallery isn't valid json", env: () => withGallery("[{") },
+  it("serves an empty list before any edits exist", async () => {
+    const env = withContent({ [GALLERY_SYNCED_KEY]: SYNCED });
+    const response = await photos(new Request(ROUTE_URL), env, ctx);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ photos: [] });
+  });
+
+  it.each<{ why: string; entries: Record<string, string> }>([
+    { why: "the album hasn't synced", entries: { [GALLERY_EDITS_KEY]: EDITS } },
+    { why: "the synced gallery isn't valid json", entries: { [GALLERY_SYNCED_KEY]: "{" } },
     {
-      why: "the gallery breaks the schema",
-      env: () => withGallery(JSON.stringify([{ ...visible, alt: "" }])),
+      why: "the synced gallery breaks the schema",
+      entries: {
+        [GALLERY_SYNCED_KEY]: JSON.stringify({
+          syncToken: null,
+          photos: [{ ...photo, file: "x" }],
+        }),
+      },
     },
-  ])("fails when $why", async ({ env }) => {
+    {
+      why: "the edits aren't valid json",
+      entries: { [GALLERY_SYNCED_KEY]: SYNCED, [GALLERY_EDITS_KEY]: "{" },
+    },
+    {
+      why: "the edits break the schema",
+      entries: {
+        [GALLERY_SYNCED_KEY]: SYNCED,
+        [GALLERY_EDITS_KEY]: JSON.stringify({ a1: { alt: "" } }),
+      },
+    },
+  ])("fails when $why", async ({ entries }) => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    const response = await photos(new Request(ROUTE_URL), env(), ctx);
+    const response = await photos(new Request(ROUTE_URL), withContent(entries), ctx);
     expect(response.status).toBe(500);
     expect(log).toHaveBeenCalledOnce();
   });
 
-  it("names the broken entry in the log", async () => {
+  it("names the broken field in the log", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    await photos(
-      new Request(ROUTE_URL),
-      withGallery(JSON.stringify([visible, { ...visible, file: "website03.jpeg", alt: "" }])),
-      ctx,
-    );
-    expect(String(log.mock.calls[0]?.[0])).toContain("[1].alt");
+    const broken = JSON.stringify({ syncToken: null, photos: [photo, { ...photo, file: "x" }] });
+    await photos(new Request(ROUTE_URL), withContent({ [GALLERY_SYNCED_KEY]: broken }), ctx);
+    expect(String(log.mock.calls[0]?.[0])).toContain("photos[1].file");
   });
 
   it("rejects query strings", async () => {
