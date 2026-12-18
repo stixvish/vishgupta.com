@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "cf dev",
-    "typecheck": "cf workers types && tsc",
+    "typecheck": "cf workers types && tsc && tsc -p page",
     "test": "vitest run"
   },
   "devDependencies": {

@@ -8,6 +8,10 @@ type IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
 const ACCESS_ENV = {
   ACCESS_TEAM_DOMAIN: "https://test.cloudflareaccess.com",
   ACCESS_AUD: "test",
+  ASSETS: {
+    fetch: async () =>
+      new Response("<!doctype html>", { headers: { "Cache-Control": "public, max-age=3600" } }),
+  },
 } as unknown as Env;
 
 const SYNCED = JSON.stringify({
@@ -125,5 +129,24 @@ describe("PUT /api/gallery/edits", () => {
     const response = await worker.fetch(request(), env);
     expect(response.status).toBe(status);
     expect(store.has("gallery:edits")).toBe(false);
+  });
+});
+
+describe("the editor page", () => {
+  it("is served without caching, even when the file says otherwise", async () => {
+    const response = await worker.fetch(new Request("http://localhost:8788/"), ACCESS_ENV);
+    expect(await response.text()).toBe("<!doctype html>");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("is refused without an access token", async () => {
+    const response = await worker.fetch(new Request("https://admin.vishgupta.com/"), ACCESS_ENV);
+    expect(response.status).toBe(403);
+  });
+
+  it("isn't served for an unknown api path", async () => {
+    const response = await worker.fetch(new Request("http://localhost:8788/api/nope"), ACCESS_ENV);
+    expect(response.status).toBe(404);
+    expect(response.headers.get("Content-Type")).toContain("application/json");
   });
 });

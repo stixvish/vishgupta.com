@@ -9,8 +9,8 @@ export default defineConfig(() => ({
     compatibilityDate: "2026-12-15",
     entrypoint: "src/index.ts",
     observability: { enabled: true },
-    domains: ["admin.vishgupta.com"],
-    // only reachable through the custom domain, behind access
+    domains: ["admin.vishgupta.com"], // only reachable through the custom domain, behind access
+    assets: { runWorkerFirst: true }, // every request, the page included, passes the worker's access check before any file is served
     workersDev: false,
     previewUrls: false,
     triggers: [triggers.scheduled({ schedule: "*/10 * * * *" })],
@@ -22,6 +22,7 @@ export default defineConfig(() => ({
       ICLOUD_ALBUM_TOKEN: bindings.secret(),
       ACCESS_TEAM_DOMAIN: bindings.text("https://stixvish.cloudflareaccess.com"),
       ACCESS_AUD: bindings.text("afa31d2b9b6eea538fe4fb9fd4df8678547cce9d97f90382e3faf72f11bd2b06"),
+      ASSETS: bindings.assets(),
     },
   },
 }));

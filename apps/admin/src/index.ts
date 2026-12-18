@@ -28,7 +28,14 @@ export default {
       }
       return putEdits(request, env);
     }
-    return error(404, "not found");
+    if (pathname.startsWith("/api/")) {
+      return error(404, "not found");
+    }
+    // everything else is the editor page, reached only after the access check above
+    const file = await env.ASSETS.fetch(request);
+    const response = new Response(file.body, file);
+    response.headers.set("Cache-Control", "no-store");
+    return response;
   },
   async scheduled(_controller, env) {
     try {
