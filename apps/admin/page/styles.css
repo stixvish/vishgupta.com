@@ -1,0 +1,588 @@
+@import "@fontsource-variable/schibsted-grotesk";
+
+/* a contact sheet on a light table; red grease pencil marks the focus and rejected frames */
+:root {
+  --table: #e8edee;
+  --paper: #fbfcfc;
+  --ink: #22282b;
+  --ink-soft: #5c676c;
+  --rule: #c9d2d5;
+  --marker: #c4232b;
+  --radius: 6px;
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+  /* wider side columns on big screens give the preview more room */
+  --side: clamp(18rem, 20vw, 26rem);
+
+  color: var(--ink);
+  background: var(--table);
+  font-family: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--marker);
+  outline-offset: 2px;
+}
+
+/* read by screen readers, not shown */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* header: title, how many are live, and whether edits are saved */
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding: 1rem var(--gutter);
+  border-bottom: 1px solid var(--rule);
+}
+
+.masthead h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+.tally {
+  margin: 0;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  margin: 0 0 0 auto;
+  color: var(--ink-soft);
+}
+
+.status[data-tone="error"] {
+  color: var(--marker);
+}
+
+/* queue and edits in equal side columns, so the photo sits in the middle of the screen */
+.desk {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+  gap: 2rem;
+  padding: 1.5rem var(--gutter);
+}
+
+.empty {
+  grid-column: 1 / -1;
+  max-width: 36rem;
+  color: var(--ink-soft);
+}
+
+/* the queue: every photo, with what it still needs */
+.filter {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.filter input,
+.hide input {
+  margin: 0;
+  accent-color: var(--marker);
+}
+
+.queue ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queue-item {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  padding: 6px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.queue-thumb {
+  display: block;
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+}
+
+.queue-text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.queue-item[data-state="missing"] .queue-text,
+.queue-item[data-state="hidden"] .queue-text {
+  color: var(--ink-soft);
+}
+
+.queue-item[data-state="hidden"] .queue-thumb {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.queue-item:hover {
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+
+.queue-item[aria-current="true"] {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+/* the photo: its number and the hide switch above it, centering below */
+.viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.viewer-head {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: center;
+}
+
+.position {
+  margin: 0;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.hide {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.print {
+  display: inline-block;
+  padding: 8px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+/* the marks are placed in percent of this box, so it holds the image and nothing else */
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.photo:focus-visible {
+  outline: 2px solid var(--marker);
+  outline-offset: 5px;
+}
+
+.photo img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 70dvh;
+}
+
+/* what the chosen crop keeps; everything outside it is dimmed */
+.crop-frame {
+  position: absolute;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.85),
+    0 0 0 100vmax rgb(20 24 26 / 0.4);
+  pointer-events: none;
+}
+
+.mark,
+.cross,
+.thirds {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+}
+
+/* the focus point: a hand-drawn grease-pencil circle */
+.mark {
+  width: 64px;
+  height: 64px;
+  stroke: var(--marker);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  translate: -50% -50%;
+  filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.9));
+}
+
+/* thirds appear only while dragging, to help line the point up */
+.thirds {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: rgb(255 255 255 / 0.7);
+  stroke-width: 1;
+  opacity: 0;
+}
+
+/* the guides stretch with the photo but stay hairlines; vector-effect isn't inherited, so it goes on the path */
+.thirds path {
+  vector-effect: non-scaling-stroke;
+}
+
+.photo[data-dragging] .thirds {
+  opacity: 1;
+}
+
+/* a rejected frame gets crossed out */
+.cross {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--marker);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.quiet {
+  padding: 0;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* the edits: crop shape and preview, alt text, then moving on */
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.shape {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.shape input {
+  box-sizing: border-box;
+  width: 7rem;
+  padding: 0.35rem 0.6rem;
+  color: var(--ink);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.shape input[aria-invalid="true"] {
+  border-color: var(--marker);
+}
+
+/* the crop as the site will show it, as large as the space left in the column allows */
+.preview-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.preview {
+  --ratio: 1;
+
+  display: block;
+  width: min(100%, calc(18rem * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+.caption {
+  display: block;
+  margin-top: 1.25rem;
+}
+
+/* centered; the dot hangs just past the words so it never shifts them */
+.caption-label {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin: 0 auto 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.needs {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.4rem);
+  display: none;
+  width: 7px;
+  height: 7px;
+  background: var(--marker);
+  border-radius: 50%;
+  translate: 0 -50%;
+}
+
+.caption textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  resize: none;
+}
+
+.caption textarea::placeholder {
+  color: var(--ink-soft);
+}
+
+/* focus darkens the one border; no second ring */
+.caption textarea:focus-visible,
+.shape input:focus-visible {
+  border-color: var(--ink);
+  outline: none;
+}
+
+/* always one line, so nothing above it moves as the count changes */
+.length {
+  overflow: hidden;
+  margin: 0.3rem 0 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.length[data-long="true"] {
+  color: var(--ink);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.step button {
+  padding: 0.6rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.step button:last-child {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.step button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.hint {
+  margin: 1rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+/* the state of the photo in view, for the marks and the field */
+.desk[data-state="hidden"] .cross {
+  stroke-dashoffset: 0;
+}
+
+.desk[data-state="hidden"] .photo img,
+.desk[data-state="hidden"] .preview {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.desk[data-state="hidden"] .mark,
+.desk[data-state="hidden"] .crop-frame {
+  opacity: 0;
+}
+
+.desk[data-state="missing"] .needs {
+  display: block;
+}
+
+/* desktop: exactly one screen; only the queue scrolls (and the edits, on a very short window) */
+@media (width >= 60rem) {
+  body {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .desk {
+    min-height: 0;
+  }
+
+  .queue {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .viewer {
+    min-height: 0;
+  }
+
+  /* the photo fills whatever height the column has left; cq units are this box's size */
+  .stage {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+  }
+
+  .photo img {
+    max-width: calc(100cqw - 16px);
+    max-height: calc(100cqh - 16px);
+  }
+
+  .panel {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .preview-wrap {
+    flex: 1;
+    min-height: 8rem;
+    container-type: size;
+  }
+
+  .preview {
+    width: min(100cqw - 2px, (100cqh - 2px) * var(--ratio));
+  }
+}
+
+/* phones and narrow windows: the photo, the queue as a strip under it, then its edits; the page scrolls */
+@media (width < 60rem) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .viewer {
+    order: 1;
+  }
+
+  .queue {
+    order: 2;
+    overflow-x: auto;
+  }
+
+  .queue ol {
+    display: flex;
+    gap: 6px;
+  }
+
+  .queue-item {
+    display: block;
+    width: auto;
+    padding: 3px;
+  }
+
+  .queue-text {
+    display: none;
+  }
+
+  .panel {
+    order: 3;
+  }
+
+  .hint {
+    display: none;
+  }
+}
+
+/* motion only answers an action, and only for people who haven't asked for less */
+@media (prefers-reduced-motion: no-preference) {
+  .photo img {
+    transition:
+      filter 0.3s ease,
+      opacity 0.3s ease;
+  }
+
+  .preview {
+    transition:
+      object-position 0.2s ease,
+      filter 0.3s ease,
+      opacity 0.3s ease;
+  }
+
+  /* the circle never slides: it's simply where the focus is, the moment the photo changes */
+  .mark,
+  .crop-frame,
+  .thirds {
+    transition: opacity 0.2s ease;
+  }
+
+  .cross {
+    transition: stroke-dashoffset 0.35s ease;
+  }
+}

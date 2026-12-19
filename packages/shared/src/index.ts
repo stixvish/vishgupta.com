@@ -1,4 +1,5 @@
 export * from "./coding-activity.ts";
+export * from "./crop.ts";
 export * from "./error.ts";
 export * from "./gallery-store.ts";
 export * from "./gaming-activity.ts";

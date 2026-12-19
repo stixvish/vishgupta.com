@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    // browser code: the dom, and no workers types
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    // the page loads as <script type="module">, so every file here is a module
+    "moduleDetection": "force"
+  },
+  "include": ["."]
+}
