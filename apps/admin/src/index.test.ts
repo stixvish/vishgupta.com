@@ -150,3 +150,48 @@ describe("the editor page", () => {
     expect(response.headers.get("Content-Type")).toContain("application/json");
   });
 });
+
+const STATUS_URL = "http://localhost:8788/api/status";
+
+function report(body: string): IncomingRequest {
+  return new Request<unknown, IncomingRequestCfProperties>(STATUS_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body,
+  });
+}
+
+describe("PUT /api/status", () => {
+  it("stores what the site may show, never the focus name", async () => {
+    const { env, store } = withContent({});
+    const response = await worker.fetch(report('{"focus":"Driving"}'), env);
+    expect(response.status).toBe(200);
+    const saved = store.get("status:current") ?? "";
+    expect(JSON.parse(saved)).toMatchObject({ presence: "away" });
+    expect(saved).not.toContain("Driving");
+  });
+
+  it("keeps the start time across heartbeats", async () => {
+    const start = "2026-12-19T09:00:00.000Z";
+    const { env, store } = withContent({
+      "status:current": JSON.stringify({ presence: "work", since: start, checkedAt: start }),
+    });
+    await worker.fetch(report('{"focus":"Work"}'), env);
+    const saved = JSON.parse(store.get("status:current") ?? "");
+    expect(saved.since).toBe(start);
+    expect(saved.checkedAt).not.toBe(start);
+  });
+
+  it("treats a report without a focus as no focus", async () => {
+    const { env, store } = withContent({});
+    await worker.fetch(report("{}"), env);
+    expect(JSON.parse(store.get("status:current") ?? "")).toMatchObject({ presence: "free" });
+  });
+
+  it("refuses a body that isn't a report and writes nothing", async () => {
+    const { env, store } = withContent({});
+    const response = await worker.fetch(report('{"focus":5}'), env);
+    expect(response.status).toBe(400);
+    expect(store.has("status:current")).toBe(false);
+  });
+});

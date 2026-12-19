@@ -5,7 +5,7 @@ import {
   SyncedGallery,
   type SyncedPhoto,
 } from "@vishgupta/shared";
-import { z } from "zod";
+import { readBody } from "../body.ts";
 import { error, json } from "../respond.ts";
 import { readStored } from "../store.ts";
 import type { EditorGallery } from "./editor-types.ts";
@@ -50,24 +50,10 @@ export async function getGallery(env: Env): Promise<Response> {
 
 // replaces every edit at once: nothing reads before writing, so quick saves can't overwrite each other
 export async function putEdits(request: Request, env: Env): Promise<Response> {
-  const type = request.headers.get("Content-Type")?.split(";")[0]?.trim();
-  if (type !== "application/json") {
-    return error(415, "send the edits as json");
+  const body = await readBody(request, GalleryEdits, MAX_BODY_CHARS);
+  if ("refused" in body) {
+    return body.refused;
   }
-  const text = await request.text();
-  if (text.length > MAX_BODY_CHARS) {
-    return error(413, "the edits are too large");
-  }
-  let value: unknown;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    return error(400, "the body isn't valid json");
-  }
-  const result = GalleryEdits.safeParse(value);
-  if (!result.success) {
-    return error(400, z.prettifyError(result.error));
-  }
-  await env.CONTENT.put(GALLERY_EDITS_KEY, JSON.stringify(result.data));
-  return json(result.data);
+  await env.CONTENT.put(GALLERY_EDITS_KEY, JSON.stringify(body.value));
+  return json(body.value);
 }

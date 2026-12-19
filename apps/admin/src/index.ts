@@ -3,6 +3,7 @@ import { authenticate } from "./access.ts";
 import { getGallery, putEdits } from "./gallery/editor.ts";
 import { syncAlbum } from "./gallery/sync.ts";
 import { error, json } from "./respond.ts";
+import { putStatus } from "./status/route.ts";
 
 export default {
   async fetch(request, env) {
@@ -12,6 +13,10 @@ export default {
     }
 
     const { pathname } = new URL(request.url);
+    // service tokens are for the phone's status reports; nothing else here answers them
+    if (caller.kind === "service" && pathname !== "/api/status") {
+      return error(403, "service tokens may only report the status");
+    }
     if (pathname === "/api/health") {
       return json({ ok: true } satisfies Health);
     }
@@ -23,10 +28,10 @@ export default {
     }
     if (pathname === "/api/gallery/edits" && request.method === "PUT") {
       // service tokens are for automations; only people edit the gallery
-      if (caller.kind === "service") {
-        return error(403, "service tokens can't edit the gallery");
-      }
       return putEdits(request, env);
+    }
+    if (pathname === "/api/status" && request.method === "PUT") {
+      return putStatus(request, env);
     }
     if (pathname.startsWith("/api/")) {
       return error(404, "not found");

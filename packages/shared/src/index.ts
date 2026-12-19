@@ -7,3 +7,4 @@ export * from "./health.ts";
 export * from "./now-playing.ts";
 export * from "./photos.ts";
 export * from "./recently-watched.ts";
+export * from "./status.ts";
