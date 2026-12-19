@@ -7,6 +7,7 @@ import { health } from "./routes/health.ts";
 import { nowPlaying } from "./routes/now-playing.ts";
 import { photos } from "./routes/photos.ts";
 import { recentlyWatched } from "./routes/recently-watched.ts";
+import { status } from "./routes/status.ts";
 
 const routes: Record<string, RouteHandler> = {
   "/api/coding-activity": codingActivity,
@@ -15,6 +16,7 @@ const routes: Record<string, RouteHandler> = {
   "/api/now-playing": nowPlaying,
   "/api/photos": photos,
   "/api/recently-watched": recentlyWatched,
+  "/api/status": status,
 };
 
 export default {
