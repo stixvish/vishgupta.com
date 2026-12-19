@@ -27,7 +27,6 @@ export default {
       return getGallery(env);
     }
     if (pathname === "/api/gallery/edits" && request.method === "PUT") {
-      // service tokens are for automations; only people edit the gallery
       return putEdits(request, env);
     }
     if (pathname === "/api/status" && request.method === "PUT") {

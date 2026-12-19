@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { authenticate } from "./access.ts";
 import worker from "./index.ts";
+
+// the real access check, which a test can swap for one call to play a particular caller
+vi.mock("./access.ts", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./access.ts")>();
+  return { ...real, authenticate: vi.fn(real.authenticate) };
+});
 
 // what workers receive; a request built outside a fetch call defaults to the outgoing kind
 type IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
@@ -193,5 +200,35 @@ describe("PUT /api/status", () => {
     const response = await worker.fetch(report('{"focus":5}'), env);
     expect(response.status).toBe(400);
     expect(store.has("status:current")).toBe(false);
+  });
+});
+
+describe("service tokens", () => {
+  const SERVICE = { kind: "service", name: "iphone focus status" } as const;
+
+  it.each<{ why: string; request: () => IncomingRequest }>([
+    { why: "the gallery", request: () => new Request("https://admin.vishgupta.com/api/gallery") },
+    { why: "the editor page", request: () => new Request("https://admin.vishgupta.com/") },
+    { why: "who's asking", request: () => new Request("https://admin.vishgupta.com/api/whoami") },
+  ])("are refused $why", async ({ request }) => {
+    vi.mocked(authenticate).mockResolvedValueOnce(SERVICE);
+    const response = await worker.fetch(request(), withContent({}).env);
+    expect(response.status).toBe(403);
+  });
+
+  it("can't save gallery edits, and nothing is written", async () => {
+    vi.mocked(authenticate).mockResolvedValueOnce(SERVICE);
+    const { env, store } = withContent({});
+    const response = await worker.fetch(save('{"a1":{"alt":"A lake"}}'), env);
+    expect(response.status).toBe(403);
+    expect(store.has("gallery:edits")).toBe(false);
+  });
+
+  it("can report the status", async () => {
+    vi.mocked(authenticate).mockResolvedValueOnce(SERVICE);
+    const { env, store } = withContent({});
+    const response = await worker.fetch(report('{"focus":"Work"}'), env);
+    expect(response.status).toBe(200);
+    expect(store.has("status:current")).toBe(true);
   });
 });
