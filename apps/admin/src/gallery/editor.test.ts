@@ -23,6 +23,7 @@ describe("toEditorGallery", () => {
         {
           ...photo,
           thumbnail: `https://img.vishgupta.com/cdn-cgi/image/width=480,fit=scale-down,format=auto/${HASH}.jpg`,
+          original: `https://img.vishgupta.com/${HASH}.jpg`,
         },
       ],
       edits: { a1: { alt: "A lake" } },

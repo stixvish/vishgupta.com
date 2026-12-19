@@ -24,6 +24,7 @@ export function toEditorGallery(
     photos: photos.map((photo) => ({
       ...photo,
       thumbnail: new URL(`/cdn-cgi/image/${THUMBNAIL_OPTIONS}/${photo.file}`, origin).href,
+      original: new URL(photo.file, origin).href,
     })),
     edits,
   };
