@@ -247,6 +247,9 @@ importers:
       '@vishgupta/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@vishgupta/web':
+        specifier: workspace:*
+        version: link:../web
       entities:
         specifier: ^9.0.0
         version: 9.0.0
