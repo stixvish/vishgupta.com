@@ -1,0 +1,168 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# a new push to a pr replaces its older run; runs on main always finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  biome:
+    name: biome
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LEFTHOOK: 0
+    steps:
+      - name: check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: set up pnpm and node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          require-lockfile: true
+
+      - name: run biome
+        run: pnpm biome ci --reporter=github .
+
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LEFTHOOK: 0
+    steps:
+      - name: check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: set up pnpm and node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          save-cache: false
+          require-lockfile: true
+
+      - name: run typecheck
+        run: pnpm typecheck
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LEFTHOOK: 0
+    steps:
+      - name: check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: set up pnpm and node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          save-cache: false
+          require-lockfile: true
+
+      - name: run tests
+        run: pnpm test
+
+  # every pr, forks and dependabot included: build both workers and check them without credentials
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LEFTHOOK: 0
+    steps:
+      - name: check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: set up pnpm and node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          save-cache: false
+          require-lockfile: true
+
+      # web first, then both workers; the worker depends on web, so pnpm orders them
+      - name: build
+        run: pnpm build
+
+      - name: check the worker build
+        working-directory: apps/worker
+        run: pnpm exec cf deploy --prebuilt --mode production --dry-run
+
+      - name: check the admin build
+        working-directory: apps/admin
+        run: pnpm exec cf deploy --prebuilt --mode production --dry-run
+
+  # only on main, and only once every check above has passed
+  deploy:
+    name: deploy
+    needs: [biome, typecheck, test, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://vishgupta.com
+    env:
+      LEFTHOOK: 0
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # through env, never pasted into the script: a commit message is just text to the shell
+      COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+    steps:
+      - name: check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: set up pnpm and node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          require-lockfile: true
+
+      - name: build
+        run: pnpm build
+
+      # the deploy labels: the short sha as the tag, and the commit's first line as the message
+      - name: label the deploy
+        run: |
+          set -euo pipefail
+          subject="$(printf '%s\n' "$COMMIT_MESSAGE" | head -n 1 | cut -c 1-90)"
+          {
+            echo "DEPLOY_TAG=${GITHUB_SHA::12}"
+            echo "DEPLOY_MESSAGE=${GITHUB_SHA::7} ${subject}"
+          } >> "$GITHUB_ENV"
+
+      - name: deploy worker
+        working-directory: apps/worker
+        run: >-
+          pnpm exec cf deploy --prebuilt --mode production
+          --tag "$DEPLOY_TAG" --message "$DEPLOY_MESSAGE"
+
+      - name: deploy admin
+        working-directory: apps/admin
+        run: >-
+          pnpm exec cf deploy --prebuilt --mode production
+          --tag "$DEPLOY_TAG" --message "$DEPLOY_MESSAGE"
